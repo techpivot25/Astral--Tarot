@@ -104,7 +104,7 @@ function AboutPage() {
       <section className="section-space bg-deep/60">
         <div className="mx-auto max-w-3xl px-5">
           <SectionHeading eyebrow="Guiding principle" title="My Philosophy" />
-          <blockquote className="panel-bright p-8 text-center font-display text-lg italic leading-8">
+          <blockquote className="panel-bright p-8 text-center text-lg italic leading-8">
             “Tarot does not tell you what will happen. It shows you what is
             already happening — beneath the surface, in the language of symbols
             and archetypes — so you can make choices from a place of awareness
@@ -119,7 +119,7 @@ function AboutPage() {
             {expertise.map(([Icon, t]) => (
               <div className="panel-bright p-6" key={String(t)}>
                 <Icon className="size-5 text-primary" />
-                <h3 className="mt-4 font-display text-sm uppercase">
+                <h3 className="mt-4 font-display text-2xl leading-tight">
                   {String(t)}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">

@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Poppins", sans-serif;
+  --font-display: "Bonheur Royale", cursive;
   --font-body: "Poppins", sans-serif;
   --font-sans: "Poppins", sans-serif;
   --font-serif: "Poppins", sans-serif;
@@ -206,10 +206,12 @@ html.light {
 }
 
 @utility hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 4rem);
-  line-height: 1.04;
-  text-transform: uppercase;
+  font-family: "Bonheur Royale", cursive;
+  font-size: clamp(2.85rem, 6vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--color-primary);
   text-shadow: 0 0 26px var(--gold-glow);
 }
@@ -224,13 +226,15 @@ html.light {
   text-shadow: 0 0 28px var(--gold-glow);
 }
 @utility section-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
-  line-height: 1.08;
-  text-transform: uppercase;
+  font-family: "Bonheur Royale", cursive;
+  font-size: clamp(2.35rem, 4.6vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 @utility eyebrow {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -272,7 +276,7 @@ html.light {
   letter-spacing: 0.4em;
 }
 @utility nav-link {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.84rem;
   text-transform: uppercase;
   letter-spacing: 0.11em;
@@ -305,6 +309,14 @@ html.light {
     auto,
     auto,
     92px 92px;
+}
+.site-shell h1,
+.site-shell h2,
+.site-shell h3 {
+  font-family: "Bonheur Royale", cursive;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 .site-shell::before {
   content: "";

@@ -67,7 +67,7 @@ export function ServiceCards() {
             className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
           />
           <div className="flex flex-1 flex-col p-6">
-            <h3 className="font-display text-xl text-foreground">
+            <h3 className="font-display text-3xl leading-tight text-foreground">
               {service.title}
             </h3>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -112,7 +112,7 @@ export function TransformAreasStrip() {
             <span className="medallion-badge grid size-14 place-items-center rounded-full">
               <Icon className="size-6" />
             </span>
-            <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
+            <h3 className="mt-4 font-display text-2xl leading-tight text-foreground">
               {title}
             </h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">

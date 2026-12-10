@@ -49,7 +49,7 @@ function ContactPage() {
         <div className="mx-auto grid max-w-5xl gap-8 px-5 md:grid-cols-[.75fr_1.25fr]">
           <div className="space-y-5">
             <div className="panel p-7">
-              <h2 className="font-display text-xl uppercase">
+              <h2 className="font-display text-3xl leading-tight">
                 Contact details
               </h2>
               <div className="mt-6 space-y-6">
@@ -68,7 +68,7 @@ function ContactPage() {
               </p>
             </div>
             <div className="panel-bright p-7">
-              <h2 className="font-display text-xl uppercase">
+              <h2 className="font-display text-3xl leading-tight">
                 Ready to start?
               </h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -77,14 +77,14 @@ function ContactPage() {
               </p>
               <a
                 href="#schedule"
-                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-display text-xs uppercase tracking-wide text-primary-foreground transition hover:opacity-90"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-xs font-medium uppercase tracking-wide text-primary-foreground transition hover:opacity-90"
               >
                 <CalendarDays className="size-4" /> Schedule a reading
               </a>
             </div>
           </div>
           <div>
-            <h2 className="mb-5 font-display text-xl uppercase">
+            <h2 className="mb-5 font-display text-3xl leading-tight">
               Send us a message
             </h2>
             <EnquiryForm />

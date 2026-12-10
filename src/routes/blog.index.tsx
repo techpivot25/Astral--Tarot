@@ -124,7 +124,7 @@ function BlogPage() {
               />
               <div className="flex flex-col justify-center p-8">
                 <p className="eyebrow">Featured · {featured.cat}</p>
-                <h2 className="mt-4 font-display text-2xl uppercase">
+                <h2 className="mt-4 font-display text-3xl leading-tight md:text-4xl">
                   {featured.title}
                 </h2>
                 <p className="mt-4 leading-7 text-muted-foreground">
@@ -142,7 +142,7 @@ function BlogPage() {
               <button
                 key={c}
                 onClick={() => setFilter(c)}
-                className={`rounded-full border px-4 py-2 font-display text-[.75rem] uppercase transition ${filter === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary"}`}
+                className={`rounded-full border px-4 py-2 text-[.75rem] font-medium uppercase transition ${filter === c ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary"}`}
               >
                 {c}
               </button>
@@ -174,7 +174,7 @@ function BlogPage() {
                   <p className="text-xs text-muted-foreground">
                     {p.date} · {p.readMins} min read
                   </p>
-                  <h2 className="mt-3 font-display text-base uppercase leading-6">
+                  <h2 className="mt-3 font-display text-2xl leading-tight">
                     {p.title}
                   </h2>
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">

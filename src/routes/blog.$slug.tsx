@@ -136,7 +136,7 @@ function PostPage() {
     <main>
       <article className="section-space mx-auto max-w-3xl px-5">
         <p className="eyebrow">{category}</p>
-        <h1 className="hero-title mt-4 text-3xl md:text-4xl">{title}</h1>
+        <h1 className="hero-title mt-4 text-4xl md:text-5xl">{title}</h1>
         <p className="mt-4 text-sm text-muted-foreground">
           {date} · {mins} min read
         </p>

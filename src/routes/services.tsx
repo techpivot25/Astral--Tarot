@@ -55,7 +55,7 @@ function ServicesPage() {
               />
               <div className="flex flex-col justify-center p-7 md:p-10">
                 <p className="eyebrow">{s.eyebrow}</p>
-                <h2 className="mt-3 font-display text-2xl uppercase text-foreground">
+                <h2 className="mt-3 font-display text-3xl leading-tight text-foreground md:text-4xl">
                   {s.title}
                 </h2>
                 <p className="mt-4 leading-7 text-muted-foreground">{s.desc}</p>
@@ -106,7 +106,7 @@ function HowItWorks() {
           {steps.map(([n, t]) => (
             <div className="panel p-7" key={n}>
               <span className="font-display text-3xl text-primary/60">{n}</span>
-              <h3 className="mt-4 font-display uppercase">{t}</h3>
+              <h3 className="mt-4 font-display text-2xl leading-tight">{t}</h3>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
                 A thoughtful, private experience designed to meet you exactly
                 where you are.
@@ -150,7 +150,7 @@ function Faq() {
         />
         {qs.map(([q, a]) => (
           <details className="panel mb-3 p-5" key={q}>
-            <summary className="flex items-center justify-between font-display text-sm uppercase">
+            <summary className="flex items-center justify-between text-sm font-medium uppercase tracking-wide">
               {q}
               <ChevronDown className="size-4 text-primary" />
             </summary>

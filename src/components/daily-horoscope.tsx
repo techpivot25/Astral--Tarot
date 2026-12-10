@@ -171,7 +171,7 @@ export function DailyHoroscopeSection() {
                     <p className="eyebrow text-[0.72rem]">
                       {reading.sign} · {reading.focus}
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-semibold text-foreground md:text-2xl">
+                    <h3 className="mt-1 font-display text-3xl leading-tight text-foreground md:text-4xl">
                       {reading.headline}
                     </h3>
                   </div>

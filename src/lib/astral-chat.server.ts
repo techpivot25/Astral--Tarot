@@ -13,7 +13,12 @@ import {
 } from "./astral-chat-types";
 import { moderateUserMessage, RESTRICTION_MESSAGE } from "./astral-moderation";
 
-const DATA_DIR = path.resolve(process.cwd(), "data");
+const IS_SERVERLESS = Boolean(
+  process.env["NETLIFY"] || process.env["AWS_LAMBDA_FUNCTION_NAME"],
+);
+const DATA_DIR = IS_SERVERLESS
+  ? "/tmp/astral-data"
+  : path.resolve(process.cwd(), "data");
 const LEADS_FILE = path.resolve(DATA_DIR, "astral-leads.json");
 
 interface ChatHistoryTurn {
