@@ -1,0 +1,860 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Poppins", sans-serif;
+  --font-body: "Poppins", sans-serif;
+  --font-sans: "Poppins", sans-serif;
+  --font-serif: "Poppins", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-deep: var(--deep);
+  --color-violet: var(--violet);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --text-xs: 0.9rem;
+  --text-xs--line-height: 1.35rem;
+  --text-sm: 1.05rem;
+  --text-sm--line-height: 1.55rem;
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.075 0.025 292);
+  --foreground: oklch(0.93 0.025 86);
+  --card: oklch(0.125 0.055 293);
+  --card-foreground: oklch(0.93 0.025 86);
+  --popover: oklch(0.115 0.05 293);
+  --popover-foreground: oklch(0.93 0.025 86);
+  --primary: oklch(0.74 0.145 86);
+  --primary-foreground: oklch(0.13 0.04 293);
+  --secondary: oklch(0.19 0.075 292);
+  --secondary-foreground: oklch(0.93 0.025 86);
+  --muted: oklch(0.16 0.04 292);
+  --muted-foreground: oklch(0.97 0.005 86);
+  --accent: oklch(0.22 0.09 295);
+  --accent-foreground: oklch(0.95 0.02 86);
+  --destructive: oklch(0.58 0.22 28);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.3 0.095 295 / 55%);
+  --input: oklch(0.18 0.05 292);
+  --ring: oklch(0.74 0.145 86);
+  --deep: oklch(0.055 0.018 292);
+  --violet: oklch(0.16 0.065 293);
+  --gold-glow: oklch(0.75 0.16 86 / 35%);
+}
+
+html.light {
+  color-scheme: light;
+  --background: #faf4e6;
+  --foreground: #1e122b;
+  --card: #fffaf0;
+  --card-foreground: #1e122b;
+  --popover: #fffaf0;
+  --popover-foreground: #1e122b;
+  --primary: #d9a434;
+  --primary-foreground: #1a0f26;
+  --secondary: #efe5cf;
+  --secondary-foreground: #2a1842;
+  --muted: #f2e8d4;
+  --muted-foreground: #524260;
+  --accent: #ede2f7;
+  --accent-foreground: #2a1842;
+  --destructive: #c9303e;
+  --destructive-foreground: #ffffff;
+  --border: #dec692;
+  --input: #fffdf7;
+  --ring: #d9a434;
+  --deep: #f0e3c7;
+  --violet: #e7daf5;
+  --gold-glow: rgb(217 164 52 / 28%);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes orbit-reverse {
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+@keyframes orbit-centered {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes nebula-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(3%, -2.5%, 0) scale(1.08);
+    opacity: 0.95;
+  }
+}
+@keyframes float-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.04);
+  }
+}
+@keyframes float-orb-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(8px, 12px, 0);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-size: 17px;
+    letter-spacing: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-input);
+    color: var(--color-foreground);
+    padding: 0.7rem 0.8rem;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--gold-glow);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+  }
+}
+
+@utility hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.04;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-shadow: 0 0 26px var(--gold-glow);
+}
+@utility hero-script-title {
+  font-family: "Bonheur Royale", cursive;
+  font-size: clamp(3rem, 6.8vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--color-primary);
+  text-shadow: 0 0 28px var(--gold-glow);
+}
+@utility section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-primary);
+}
+@utility panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-card) 88%, transparent);
+  box-shadow: 0 16px 50px oklch(0 0 0 / 24%);
+}
+@utility panel-bright {
+  border: 1px solid
+    color-mix(in oklab, var(--color-primary) 30%, var(--color-border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-card) 90%, white 10%);
+  box-shadow: 0 16px 50px oklch(0 0 0 / 24%);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+  &:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--color-primary) 65%, transparent);
+    background: color-mix(in oklab, var(--color-card) 84%, white 16%);
+    box-shadow:
+      0 20px 44px oklch(0 0 0 / 30%),
+      0 0 28px var(--gold-glow);
+  }
+}
+@utility section-space {
+  padding-block: clamp(4.5rem, 9vw, 8rem);
+}
+@utility ornament {
+  text-align: center;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  letter-spacing: 0.4em;
+}
+@utility nav-link {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-muted-foreground);
+  transition: color 0.2s;
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+@utility animate-rise {
+  animation: rise 0.75s ease-out both;
+}
+
+.site-shell {
+  min-height: 100vh;
+  overflow: hidden;
+  background-image:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in oklab, var(--color-accent) 30%, transparent),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 15% 32%,
+      color-mix(in oklab, var(--color-violet) 70%, transparent),
+      transparent 23%
+    ),
+    radial-gradient(circle, oklch(0.9 0.05 90 / 68%) 0 1px, transparent 1.4px);
+  background-size:
+    auto,
+    auto,
+    92px 92px;
+}
+.site-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: radial-gradient(
+    circle,
+    var(--color-primary) 0 1px,
+    transparent 1.5px
+  );
+  background-size: 171px 151px;
+  animation: twinkle 5s ease-in-out infinite;
+}
+.page-intro {
+  padding: 10rem 0 6rem;
+  border-bottom: 1px solid var(--color-border);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--color-accent) 32%, transparent),
+    transparent 67%
+  );
+}
+.celestial-ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(32rem, 88vw);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbit-centered 70s linear infinite;
+}
+.celestial-ring::before,
+.celestial-ring::after {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border: inherit;
+  border-radius: inherit;
+}
+.celestial-ring::before {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
+}
+.celestial-ring::after {
+  inset: 30%;
+  animation: orbit 18s linear infinite;
+  border-top-color: var(--color-primary);
+  border-right-color: color-mix(
+    in oklab,
+    var(--color-primary) 45%,
+    transparent
+  );
+}
+.celestial-ring-outer {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(46rem, 118vw);
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in oklab, var(--color-primary) 14%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbit-reverse 95s linear infinite;
+}
+.celestial-ring-outer::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  box-shadow: 0 0 16px var(--gold-glow);
+  transform: translateX(-50%);
+}
+.galaxy-nebula {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform, opacity;
+  animation: nebula-drift 16s ease-in-out infinite;
+}
+.galaxy-nebula-one {
+  top: 8%;
+  left: 16%;
+  width: min(42rem, 75vw);
+  height: min(26rem, 50vw);
+  background: radial-gradient(
+    ellipse at center,
+    oklch(0.42 0.19 295 / 36%),
+    oklch(0.28 0.14 265 / 16%) 55%,
+    transparent 76%
+  );
+}
+.galaxy-nebula-two {
+  right: 10%;
+  bottom: 6%;
+  width: min(36rem, 68vw);
+  height: min(24rem, 48vw);
+  animation-delay: -7s;
+  background: radial-gradient(
+    ellipse at center,
+    oklch(0.72 0.14 86 / 20%),
+    oklch(0.42 0.16 310 / 16%) 55%,
+    transparent 76%
+  );
+}
+.hero-readability-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 50%,
+    oklch(0.075 0.025 292 / 58%),
+    transparent 78%
+  );
+}
+.hero-sun-orb {
+  animation: float-orb 7s ease-in-out infinite;
+}
+.hero-moon-orb {
+  animation: float-orb-slow 9s ease-in-out infinite;
+}
+.tarot-fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 280px;
+  perspective: 900px;
+}
+.tarot-card {
+  width: 150px;
+  aspect-ratio: 0.62;
+  object-fit: cover;
+  border: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
+  border-radius: 7px;
+  box-shadow: 0 20px 40px oklch(0 0 0 / 40%);
+  margin-inline: -28px;
+  transition: transform 0.35s;
+}
+.tarot-card:nth-child(1) {
+  transform: rotate(-14deg) translateY(28px);
+}
+.tarot-card:nth-child(2) {
+  transform: rotate(-7deg) translateY(8px);
+}
+.tarot-card:nth-child(4) {
+  transform: rotate(7deg) translateY(8px);
+}
+.tarot-card:nth-child(5) {
+  transform: rotate(14deg) translateY(28px);
+}
+.tarot-card:hover {
+  transform: translateY(-18px) rotate(0);
+  z-index: 5;
+}
+details summary {
+  list-style: none;
+  cursor: pointer;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 640px) {
+  .tarot-card {
+    width: 96px;
+    margin-inline: -24px;
+  }
+  .page-intro {
+    padding-top: 8rem;
+  }
+  .section-space {
+    padding-inline: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Light theme (Warm Mystic Parchment, Royal Plum & Antique Gold) ---------- */
+html.light .site-shell {
+  background-color: #faf4e6;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgb(237 226 247 / 55%), transparent 40%),
+    radial-gradient(circle at 15% 32%, rgb(246 226 179 / 55%), transparent 30%),
+    radial-gradient(circle, rgb(176 130 32 / 18%) 0 1px, transparent 1.4px);
+  background-size:
+    auto,
+    auto,
+    92px 92px;
+}
+html.light .site-shell::before {
+  opacity: 0.28;
+  background-image: radial-gradient(
+    circle,
+    rgb(209 152 38 / 60%) 0 1.2px,
+    transparent 1.6px
+  );
+}
+.header-cosmos,
+html.light .header-cosmos {
+  --background: oklch(0.075 0.025 292);
+  --foreground: oklch(0.93 0.025 86);
+  --primary: oklch(0.74 0.145 86);
+  --primary-foreground: oklch(0.13 0.04 293);
+  --muted-foreground: oklch(0.97 0.005 86);
+  --accent: oklch(0.22 0.09 295);
+  --accent-foreground: oklch(0.95 0.02 86);
+  --border: oklch(0.3 0.095 295 / 55%);
+  --gold-glow: oklch(0.75 0.16 86 / 35%);
+  background-color: color-mix(
+    in oklab,
+    oklch(0.075 0.025 292) 82%,
+    transparent
+  );
+  color: oklch(0.93 0.025 86);
+  box-shadow: 0 2px 18px oklch(0 0 0 / 35%);
+}
+html.light .header-cosmos .nav-link {
+  color: oklch(0.9 0.015 86);
+}
+html.light .header-cosmos .nav-link:hover,
+html.light .header-cosmos .nav-link[data-status="active"],
+html.light .header-cosmos .text-primary,
+html.light .header-cosmos .hover\:text-primary:hover {
+  color: oklch(0.74 0.145 86);
+}
+html.light .header-cosmos .hover\:bg-accent:hover {
+  background-color: oklch(0.22 0.09 295);
+  color: oklch(0.95 0.02 86);
+}
+html.light .page-intro {
+  border-bottom-color: #dec692;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 247 227 / 90%),
+    rgb(237 226 247 / 42%) 52%,
+    #faf4e6 82%
+  );
+}
+html.light .hero-title {
+  color: #24113b;
+  text-shadow: 0 2px 24px rgb(217 164 52 / 26%);
+}
+html.light .section-title {
+  color: #1e122b;
+}
+html.light .eyebrow,
+html.light .ornament,
+html.light .text-primary,
+html.light .hover\:text-primary:hover {
+  color: #9a6c12;
+}
+html.light .bg-primary .text-primary,
+html.light .text-primary-foreground {
+  color: #1a0f26;
+}
+html.light .nav-link {
+  color: #3d2c4f;
+}
+html.light .nav-link:hover,
+html.light .nav-link[data-status="active"] {
+  color: #9a6c12;
+}
+html.light .panel {
+  border-color: #dec692;
+  background: linear-gradient(180deg, #fffcf5 0%, #faf0d8 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 80%),
+    0 14px 36px rgb(42 24 66 / 8%);
+}
+html.light .panel-bright {
+  border-color: #d6b776;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8ebd0 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    0 14px 36px rgb(42 24 66 / 8%);
+}
+html.light .panel-bright:hover {
+  border-color: #c89223;
+  background: linear-gradient(180deg, #ffffff 0%, #faf0d8 100%);
+  box-shadow:
+    0 20px 44px rgb(42 24 66 / 12%),
+    0 0 24px rgb(217 164 52 / 26%);
+}
+.medallion-badge {
+  background: radial-gradient(circle at 35% 30%, #4b2b70 0%, #2a1642 100%);
+  border: 2px solid #d9a434;
+  color: #f7d67e;
+  box-shadow:
+    0 8px 20px rgb(34 16 56 / 28%),
+    0 0 18px var(--gold-glow);
+}
+.key-areas-ribbon {
+  background: linear-gradient(90deg, #2a1642 0%, #462768 50%, #2a1642 100%);
+  border: 1px solid #d9a434;
+  color: #f9dc8b;
+  box-shadow: 0 10px 26px rgb(34 16 56 / 18%);
+}
+html.light .celestial-ring {
+  border-color: rgb(158 113 0 / 18%);
+}
+html.light .celestial-ring::before {
+  border-color: rgb(158 113 0 / 24%);
+}
+html.light .celestial-ring::after {
+  border-top-color: #facd0a;
+}
+html.light .celestial-ring-outer {
+  border-color: rgb(158 113 0 / 15%);
+}
+html.light .galaxy-nebula-one {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(250 205 10 / 22%),
+    rgb(167 139 250 / 16%) 55%,
+    transparent 76%
+  );
+}
+html.light .galaxy-nebula-two {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(196 181 253 / 24%),
+    rgb(254 240 138 / 18%) 55%,
+    transparent 76%
+  );
+}
+html.light .hero-readability-veil {
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 50%,
+    rgb(255 255 255 / 62%),
+    transparent 78%
+  );
+}
+.hero-cosmos,
+html.light .hero-cosmos,
+.footer-cosmos,
+html.light .footer-cosmos {
+  --background: oklch(0.075 0.025 292);
+  --foreground: oklch(0.93 0.025 86);
+  --primary: oklch(0.74 0.145 86);
+  --primary-foreground: oklch(0.13 0.04 293);
+  --muted-foreground: oklch(0.97 0.005 86);
+  --border: oklch(0.3 0.095 295 / 55%);
+  --deep: oklch(0.055 0.018 292);
+  --gold-glow: oklch(0.75 0.16 86 / 35%);
+  color: oklch(0.93 0.025 86);
+}
+.hero-cosmos,
+html.light .hero-cosmos {
+  background-color: oklch(0.075 0.025 292);
+}
+.footer-cosmos,
+html.light .footer-cosmos {
+  background-color: oklch(0.055 0.018 292);
+}
+html.light .hero-cosmos .hero-title,
+html.light .hero-cosmos .hero-script-title {
+  color: var(--color-primary);
+  text-shadow: 0 0 26px var(--gold-glow);
+}
+html.light .hero-cosmos .eyebrow,
+html.light .hero-cosmos .ornament,
+html.light .hero-cosmos .text-primary,
+html.light .hero-cosmos .hover\:text-primary:hover,
+html.light .footer-cosmos .eyebrow,
+html.light .footer-cosmos .ornament,
+html.light .footer-cosmos .text-primary,
+html.light .footer-cosmos .hover\:text-primary:hover {
+  color: var(--color-primary);
+}
+html.light .hero-cosmos .celestial-ring {
+  border-color: color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+html.light .hero-cosmos .celestial-ring::before {
+  border-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
+}
+html.light .hero-cosmos .celestial-ring::after {
+  border-top-color: var(--color-primary);
+}
+html.light .hero-cosmos .celestial-ring-outer {
+  border-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+}
+html.light .hero-cosmos .galaxy-nebula-one {
+  background: radial-gradient(
+    ellipse at center,
+    oklch(0.42 0.19 295 / 36%),
+    oklch(0.28 0.14 265 / 16%) 55%,
+    transparent 76%
+  );
+}
+html.light .hero-cosmos .galaxy-nebula-two {
+  background: radial-gradient(
+    ellipse at center,
+    oklch(0.72 0.14 86 / 20%),
+    oklch(0.42 0.16 310 / 16%) 55%,
+    transparent 76%
+  );
+}
+html.light .hero-cosmos .hero-readability-veil {
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 50%,
+    oklch(0.075 0.025 292 / 58%),
+    transparent 78%
+  );
+}
+.horoscope-cosmos,
+html.light .horoscope-cosmos {
+  --background: oklch(0.075 0.025 292);
+  --foreground: oklch(0.93 0.025 86);
+  --card: oklch(0.125 0.055 293);
+  --card-foreground: oklch(0.93 0.025 86);
+  --primary: oklch(0.74 0.145 86);
+  --primary-foreground: oklch(0.13 0.04 293);
+  --muted-foreground: oklch(0.84 0.02 86);
+  --border: oklch(0.3 0.095 295 / 55%);
+  --input: oklch(0.18 0.05 292);
+  --deep: oklch(0.055 0.018 292);
+  --gold-glow: oklch(0.75 0.16 86 / 35%);
+  color: oklch(0.93 0.025 86);
+}
+html.light .horoscope-cosmos.panel {
+  border-color: oklch(0.3 0.095 295 / 55%);
+  background: color-mix(in oklab, oklch(0.125 0.055 293) 94%, transparent);
+  box-shadow: 0 20px 50px rgb(15 10 36 / 22%);
+}
+html.light .horoscope-cosmos .panel-bright {
+  border-color: color-mix(
+    in oklab,
+    oklch(0.74 0.145 86) 35%,
+    oklch(0.3 0.095 295 / 55%)
+  );
+  background: color-mix(in oklab, oklch(0.145 0.06 293) 95%, white 5%);
+  box-shadow: 0 18px 46px rgb(10 6 26 / 35%);
+}
+html.light .horoscope-cosmos .panel-bright:hover {
+  border-color: color-mix(in oklab, oklch(0.74 0.145 86) 65%, transparent);
+  background: color-mix(in oklab, oklch(0.17 0.065 293) 92%, white 8%);
+  box-shadow:
+    0 20px 44px oklch(0 0 0 / 35%),
+    0 0 28px var(--gold-glow);
+}
+html.light .horoscope-cosmos .eyebrow,
+html.light .horoscope-cosmos .text-primary,
+html.light .horoscope-cosmos .hover\:text-primary:hover {
+  color: oklch(0.74 0.145 86);
+}
+html.light .horoscope-cosmos select {
+  background: oklch(0.18 0.05 292);
+  border-color: oklch(0.3 0.095 295 / 55%);
+  color: oklch(0.93 0.025 86);
+}
+html.light .horoscope-cosmos .text-primary-foreground {
+  color: oklch(0.13 0.04 293);
+}
+html.light .tarot-card {
+  border-color: #d9a434;
+  box-shadow: 0 18px 36px rgb(42 24 66 / 16%);
+}
+html.light input,
+html.light select,
+html.light textarea {
+  background: #fffdf7;
+  border-color: #d7be8a;
+  color: #1e122b;
+}
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #776685;
+}
+/* ---------- Admin panel (light surface) ---------- */
+.admin-shell {
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.21 0.01 264);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.01 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.01 264);
+  --muted: oklch(0.96 0.003 264);
+  --muted-foreground: oklch(0.5 0.014 264);
+  --border: oklch(0.9 0.005 264);
+  --input: oklch(1 0 0);
+  --primary: oklch(0.55 0.19 265);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.003 264);
+  --secondary-foreground: oklch(0.21 0.01 264);
+  --accent: oklch(0.96 0.003 264);
+  --accent-foreground: oklch(0.21 0.01 264);
+  --ring: oklch(0.55 0.19 265);
+  --gold-glow: oklch(0.55 0.19 265 / 18%);
+  font-family: "Poppins", sans-serif;
+  color: var(--foreground);
+}
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: inherit;
+}
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea {
+  background: var(--input);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.admin-prose {
+  line-height: 1.75;
+}
+.admin-prose h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+.admin-prose h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+}
+.admin-prose h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.5rem;
+}
+.admin-prose p {
+  margin: 0.6rem 0;
+}
+.admin-prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.admin-prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.admin-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.admin-prose img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+}

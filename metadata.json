@@ -1,0 +1,6 @@
+{
+  "name": "Astral Tarot 24",
+  "description": "Tarot card readings, numerology guidance, personal consultations, and spiritual insights journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
