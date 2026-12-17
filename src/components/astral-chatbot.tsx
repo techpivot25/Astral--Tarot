@@ -196,6 +196,27 @@ export function AstralChatbot() {
     });
   }
 
+  async function syncProfileLead(profile: AstralUserProfile) {
+    try {
+      await fetch("/api/astral-lead", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: profile.name,
+          zodiacSign: profile.zodiacSign,
+          mobile: profile.mobile,
+          city: profile.city,
+          email: profile.email,
+          question1: "",
+          question2: "",
+          stage: "form-submitted",
+        }),
+      });
+    } catch {
+      // Non-blocking: completed Q&A flow will retry /api/astral-lead
+    }
+  }
+
   function submitProfileForm(e: React.FormEvent) {
     e.preventDefault();
     if (restricted || userProfile) return;
@@ -228,6 +249,7 @@ export function AstralChatbot() {
         text: `Thank you, ${cleaned.name}! With your ${cleaned.zodiacSign} energy in mind, tap a popular question below or type your own question.`,
       },
     ]);
+    void syncProfileLead(cleaned);
   }
 
   async function syncCompletedLead(
@@ -249,6 +271,7 @@ export function AstralChatbot() {
           email: profile.email,
           question1: asked[0] ?? "",
           question2: asked[1] ?? "",
+          stage: "questions-completed",
         }),
       });
       if (!res.ok) {

@@ -3,7 +3,6 @@ import { Menu, X } from "lucide-react";
 import { SlotPicker, formatSlot } from "@/components/slot-picker";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -201,12 +200,22 @@ export function PageIntro({
   );
 }
 
-export function EnquiryForm({ compact = false }: { compact?: boolean }) {
+export function EnquiryForm({
+  compact = false,
+  source,
+  initialReadingType = "",
+}: {
+  compact?: boolean;
+  source?: "book-a-reading" | "contact-form";
+  initialReadingType?: string;
+}) {
+  const effectiveSource =
+    source ?? (compact ? "contact-form" : "book-a-reading");
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
-    reading_type: "",
+    reading_type: initialReadingType,
     preferred_time: "",
     message: "",
   });
@@ -226,35 +235,53 @@ export function EnquiryForm({ compact = false }: { compact?: boolean }) {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    const { error } = await supabase.from("enquiries").insert({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim() || null,
-      reading_type: form.reading_type || null,
-      preferred_time: form.preferred_time.trim() || null,
-      message: form.message.trim() || null,
-    });
-    setBusy(false);
-    if (error) {
+    try {
+      const response = await fetch("/api/contact-enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          source: effectiveSource,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim() || null,
+          reading_type: form.reading_type || null,
+          preferred_time: form.preferred_time.trim() || null,
+          message: form.message.trim() || null,
+        }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!response.ok || !result.ok) {
+        toast.error("Your message could not be sent", {
+          description:
+            result.error || "Please try again or reach us on WhatsApp.",
+        });
+        return;
+      }
+
+      setSent(true);
+      setSlotDate(undefined);
+      setSlot(undefined);
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        reading_type: "",
+        preferred_time: "",
+        message: "",
+      });
+      toast.success("Thank you — your request has been received", {
+        description: "We reply within a few hours during working hours.",
+      });
+    } catch {
       toast.error("Your message could not be sent", {
         description: "Please try again or reach us on WhatsApp.",
       });
-      return;
+    } finally {
+      setBusy(false);
     }
-    setSent(true);
-    setSlotDate(undefined);
-    setSlot(undefined);
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      reading_type: "",
-      preferred_time: "",
-      message: "",
-    });
-    toast.success("Thank you — your request has been received", {
-      description: "We reply within a few hours during working hours.",
-    });
   }
 
   return (

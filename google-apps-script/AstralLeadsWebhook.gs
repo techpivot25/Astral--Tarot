@@ -7,6 +7,16 @@
 var SHEET_NAME = "AstralTarot24_Leads";
 var LEAD_RECIPIENT_EMAIL = "astraltarot24@gmail.com";
 
+function doGet() {
+  return ContentService.createTextOutput(
+    JSON.stringify({
+      ok: true,
+      service: "AstralTarot24.in Lead Webhook",
+      recipient: LEAD_RECIPIENT_EMAIL,
+    })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
@@ -38,6 +48,21 @@ function doPost(e) {
       sheet.getRange(1, 1, 1, 9).setFontWeight("bold");
     }
 
+    var source = String(payload.source || "").trim();
+    var isBookOrContact =
+      source === "contact-form" || source === "book-a-reading";
+    var sourceLabel = String(
+      payload.sourceLabel ||
+        (source === "book-a-reading"
+          ? "Book a Reading"
+          : source === "contact-form"
+            ? "Website Contact Form"
+            : "Astral Chatbot")
+    ).trim();
+    var readingType = String(payload.readingType || "").trim();
+    var preferredTime = String(payload.preferredTime || "").trim();
+    var messageText = String(payload.message || "").trim();
+
     sheet.appendRow([
       timestamp,
       name,
@@ -50,26 +75,51 @@ function doPost(e) {
       status,
     ]);
 
-    var subject = "New Tarot Reading Lead - " + name + " (" + city + ")";
-    var body = [
-      "New Tarot Reading Lead from Astral Chatbot",
-      "",
-      "Timestamp: " + timestamp,
-      "Name: " + name,
-      "Zodiac Sign: " + (zodiacSign || "Not provided"),
-      "Mobile Number: " + mobile,
-      "City: " + city,
-      "Email ID: " + email,
-      "Question 1: " + (question1 || "Not provided"),
-      "Question 2: " + (question2 || "Not provided"),
-      "Status: " + status,
-    ].join("\n");
+    var subject = String(payload.emailSubject || "").trim();
+    if (!subject) {
+      subject = isBookOrContact
+        ? "New " +
+          sourceLabel +
+          " Lead - " +
+          name +
+          (readingType ? " (" + readingType + ")" : "")
+        : "New Tarot Reading Lead - " + name + " (" + city + ")";
+    }
+
+    var bodyLines = isBookOrContact
+      ? [
+          "New Lead from AstralTarot24.in (" + sourceLabel + ")",
+          "",
+          "Timestamp: " + timestamp,
+          "Source: " + sourceLabel,
+          "Name: " + name,
+          "Email ID: " + email,
+          "WhatsApp / Phone: " + (mobile || "Not provided"),
+          "Reading Type: " + (readingType || "Not specified"),
+          "Preferred Date & Time: " + (preferredTime || "Not specified"),
+          "",
+          "Message:",
+          messageText || question2 || "No message provided.",
+        ]
+      : [
+          "New Lead from Astral Chatbot",
+          "",
+          "Timestamp: " + timestamp,
+          "Name: " + name,
+          "Zodiac Sign: " + (zodiacSign || "Not provided"),
+          "Mobile Number: " + mobile,
+          "City: " + city,
+          "Email ID: " + email,
+          "Question 1: " + (question1 || "Not asked yet"),
+          "Question 2: " + (question2 || "Not asked yet"),
+          "Status: " + status,
+        ];
 
     MailApp.sendEmail({
-      to: LEAD_RECIPIENT_EMAIL,
+      to: String(payload.recipientEmail || LEAD_RECIPIENT_EMAIL).trim() || LEAD_RECIPIENT_EMAIL,
       replyTo: email || LEAD_RECIPIENT_EMAIL,
       subject: subject,
-      body: body,
+      body: bodyLines.join("\n"),
     });
 
     return ContentService.createTextOutput(

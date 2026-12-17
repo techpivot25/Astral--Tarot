@@ -142,7 +142,7 @@ function HomePage() {
             title="Begin Your Journey"
             copy="The stars are aligned. Your reading awaits. Reach out and take the first step toward clarity."
           />
-          <EnquiryForm compact />
+          <EnquiryForm compact source="contact-form" />
         </div>
       </section>
     </main>

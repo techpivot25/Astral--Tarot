@@ -299,6 +299,48 @@ export async function handleAstralChatRequest(
   }
 }
 
+const CONTACT_ENQUIRIES_FILE = path.resolve(DATA_DIR, "contact-enquiries.json");
+
+function isNewSupabaseApiKey(value: string): boolean {
+  return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
+}
+
+function getServerSupabaseClient() {
+  const url =
+    process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
+  const key =
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ||
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return null;
+
+  return createClient<Database>(url, key, {
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(
+          typeof Request !== "undefined" && input instanceof Request
+            ? input.headers
+            : undefined,
+        );
+        if (init?.headers) {
+          new Headers(init.headers).forEach((value, k) =>
+            headers.set(k, value),
+          );
+        }
+        if (
+          isNewSupabaseApiKey(key) &&
+          headers.get("Authorization") === `Bearer ${key}`
+        ) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 function isAllowedGoogleAppsScriptUrl(raw: string): URL | null {
   try {
     const parsed = new URL(raw.trim());
@@ -315,68 +357,70 @@ function isAllowedGoogleAppsScriptUrl(raw: string): URL | null {
   }
 }
 
-function appendLocalLead(record: StoredAstralLead): void {
+function appendJsonRecord<T>(filePath: string, record: T): void {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  let existing: StoredAstralLead[] = [];
-  if (fs.existsSync(LEADS_FILE)) {
+  let existing: T[] = [];
+  if (fs.existsSync(filePath)) {
     try {
-      const raw = JSON.parse(fs.readFileSync(LEADS_FILE, "utf8"));
-      if (Array.isArray(raw)) existing = raw as StoredAstralLead[];
+      const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+      if (Array.isArray(raw)) existing = raw as T[];
     } catch {
       existing = [];
     }
   }
   existing.unshift(record);
   if (existing.length > 5000) existing = existing.slice(0, 5000);
-  const tmp = `${LEADS_FILE}.${randomUUID()}.tmp`;
+  const tmp = `${filePath}.${randomUUID()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(existing, null, 2), "utf8");
-  fs.renameSync(tmp, LEADS_FILE);
+  fs.renameSync(tmp, filePath);
+}
+
+async function insertSupabaseEnquiry(row: {
+  name: string;
+  email: string;
+  phone: string | null;
+  reading_type: string | null;
+  preferred_time: string | null;
+  message: string | null;
+}): Promise<boolean> {
+  const sb = getServerSupabaseClient();
+  if (!sb) return false;
+  try {
+    const { error } = await sb.from("enquiries").insert(row);
+    if (error) {
+      console.error("[Enquiry] Supabase insert error:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[Enquiry] Supabase insert skipped:", err);
+    return false;
+  }
 }
 
 async function saveLeadToSupabaseEnquiries(
   lead: AstralLeadInput,
-): Promise<void> {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return;
-  try {
-    const sb = createClient<Database>(url, key, {
-      global: { headers: { apikey: key } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const combinedMessage = [
-      `Zodiac Sign: ${lead.zodiacSign}`,
-      `City: ${lead.city}`,
-      `Question 1: ${lead.question1 || "—"}`,
-      `Question 2: ${lead.question2 || "—"}`,
-    ].join("\n");
+): Promise<boolean> {
+  const combinedMessage = [
+    `Zodiac Sign: ${lead.zodiacSign}`,
+    `City: ${lead.city}`,
+    `Question 1: ${lead.question1 || "—"}`,
+    `Question 2: ${lead.question2 || "—"}`,
+  ].join("\n");
 
-    await sb.from("enquiries").insert({
-      name: lead.name,
-      email: lead.email,
-      phone: lead.mobile,
-      reading_type: `Astral Chatbot (${lead.zodiacSign})`,
-      preferred_time: lead.city,
-      message: combinedMessage,
-    });
-  } catch (err) {
-    console.error("[AstralLead] Supabase enquiry save skipped:", err);
-  }
+  return insertSupabaseEnquiry({
+    name: lead.name,
+    email: lead.email,
+    phone: lead.mobile,
+    reading_type: `Astral Chatbot (${lead.zodiacSign})`,
+    preferred_time: lead.city,
+    message: combinedMessage,
+  });
 }
 
-async function dispatchWebhook(payload: {
-  timestamp: string;
-  name: string;
-  zodiacSign: string;
-  mobile: string;
-  city: string;
-  email: string;
-  question1: string;
-  question2: string;
-  status: string;
-  recipientEmail: string;
-  emailSubject: string;
-}): Promise<boolean> {
+async function dispatchWebhook(
+  payload: Record<string, unknown>,
+): Promise<boolean> {
   const rawWebhook = process.env["ASTRAL_LEADS_WEBHOOK_URL"];
   if (!rawWebhook) return false;
 
@@ -393,9 +437,29 @@ async function dispatchWebhook(payload: {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(10000),
     });
-    return res.ok;
+    const text = await res.text();
+    if (!res.ok) {
+      console.error(
+        `[AstralLead] Webhook HTTP ${res.status}:`,
+        text.slice(0, 300),
+      );
+      return false;
+    }
+    try {
+      const parsed = JSON.parse(text) as { ok?: unknown; error?: unknown };
+      if (parsed.ok === false) {
+        console.error(
+          "[AstralLead] Google Apps Script returned error:",
+          parsed.error,
+        );
+        return false;
+      }
+    } catch {
+      // Non-JSON 200 response still counts as delivered
+    }
+    return true;
   } catch (err) {
     console.error("[AstralLead] Webhook dispatch error:", err);
     return false;
@@ -404,9 +468,9 @@ async function dispatchWebhook(payload: {
 
 async function dispatchResendEmail(payload: {
   recipientEmail: string;
+  replyToEmail: string;
   emailSubject: string;
-  timestamp: string;
-  lead: AstralLeadInput;
+  textBody: string;
 }): Promise<boolean> {
   const apiKey = process.env["RESEND_API_KEY"]?.trim();
   if (!apiKey) return false;
@@ -414,20 +478,6 @@ async function dispatchResendEmail(payload: {
   const from =
     process.env["ASTRAL_EMAIL_FROM"]?.trim() ||
     "Astral Tarot 24 <onboarding@resend.dev>";
-
-  const textBody = [
-    `New Tarot Reading Lead from Astral Chatbot`,
-    ``,
-    `Timestamp: ${payload.timestamp}`,
-    `Name: ${payload.lead.name}`,
-    `Zodiac Sign: ${payload.lead.zodiacSign}`,
-    `Mobile Number: ${payload.lead.mobile}`,
-    `City: ${payload.lead.city}`,
-    `Email ID: ${payload.lead.email}`,
-    `Question 1: ${payload.lead.question1 || "Not provided"}`,
-    `Question 2: ${payload.lead.question2 || "Not provided"}`,
-    `Status: New Lead`,
-  ].join("\n");
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -439,13 +489,21 @@ async function dispatchResendEmail(payload: {
       body: JSON.stringify({
         from,
         to: [payload.recipientEmail],
-        reply_to: payload.lead.email,
+        reply_to: payload.replyToEmail,
         subject: payload.emailSubject,
-        text: textBody,
+        text: payload.textBody,
       }),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8000),
     });
-    return res.ok;
+    if (!res.ok) {
+      const errBody = await res.text();
+      console.error(
+        `[AstralLead] Resend API error (${res.status}):`,
+        errBody.slice(0, 400),
+      );
+      return false;
+    }
+    return true;
   } catch (err) {
     console.error("[AstralLead] Resend dispatch error:", err);
     return false;
@@ -471,6 +529,13 @@ export async function handleAstralLeadRequest(
     return jsonResponse({ error: "Validation failed", fields: errors }, 400);
   }
 
+  const stage =
+    body.stage === "form-submitted" ? "form-submitted" : "questions-completed";
+  const leadStatus =
+    stage === "form-submitted"
+      ? "Chat Form Submitted"
+      : "Chat Reading Completed";
+
   const lead: AstralLeadInput = {
     name: (body.name ?? "").trim().slice(0, 120),
     zodiacSign: (body.zodiacSign ?? "").trim().slice(0, 40),
@@ -479,51 +544,278 @@ export async function handleAstralLeadRequest(
     email: (body.email ?? "").trim().slice(0, 160),
     question1: (body.question1 ?? "").trim().slice(0, 800),
     question2: (body.question2 ?? "").trim().slice(0, 800),
+    stage,
   };
 
   const timestamp = new Date().toISOString();
   const recipientEmail =
     process.env["ASTRAL_LEAD_EMAIL"]?.trim() || "astraltarot24@gmail.com";
-  const emailSubject = `New Tarot Reading Lead - ${lead.name} (${lead.zodiacSign}, ${lead.city})`;
+  const emailSubject =
+    stage === "form-submitted"
+      ? `New Astral Chat Lead - ${lead.name} (${lead.zodiacSign}, ${lead.city})`
+      : `Astral Chat Q&A Completed - ${lead.name} (${lead.zodiacSign}, ${lead.city})`;
 
-  const [webhookDispatched, emailDispatched] = await Promise.all([
-    dispatchWebhook({
-      timestamp,
-      name: lead.name,
-      zodiacSign: lead.zodiacSign,
-      mobile: lead.mobile,
-      city: lead.city,
-      email: lead.email,
-      question1: lead.question1,
-      question2: lead.question2,
-      status: "New Lead",
-      recipientEmail,
-      emailSubject,
-    }),
-    dispatchResendEmail({
-      recipientEmail,
-      emailSubject,
-      timestamp,
-      lead,
-    }),
-    saveLeadToSupabaseEnquiries(lead),
-  ]).then(([w, e]) => [w, e] as const);
+  const textBody = [
+    stage === "form-submitted"
+      ? `New Lead from Astral Chatbot Details Form`
+      : `Completed 2-Question Session from Astral Chatbot`,
+    ``,
+    `Timestamp: ${timestamp}`,
+    `Name: ${lead.name}`,
+    `Zodiac Sign: ${lead.zodiacSign}`,
+    `Mobile Number: ${lead.mobile}`,
+    `City: ${lead.city}`,
+    `Email ID: ${lead.email}`,
+    `Question 1: ${lead.question1 || "Not asked yet"}`,
+    `Question 2: ${lead.question2 || "Not asked yet"}`,
+    `Status: ${leadStatus}`,
+  ].join("\n");
+
+  const [webhookDispatched, emailDispatched, supabaseSaved] = await Promise.all(
+    [
+      dispatchWebhook({
+        source: "astral-chatbot",
+        stage,
+        timestamp,
+        name: lead.name,
+        zodiacSign: lead.zodiacSign,
+        mobile: lead.mobile,
+        city: lead.city,
+        email: lead.email,
+        question1: lead.question1,
+        question2: lead.question2,
+        status: leadStatus,
+        recipientEmail,
+        emailSubject,
+      }),
+      dispatchResendEmail({
+        recipientEmail,
+        replyToEmail: lead.email,
+        emailSubject,
+        textBody,
+      }),
+      stage === "form-submitted"
+        ? saveLeadToSupabaseEnquiries(lead)
+        : Promise.resolve(true),
+    ],
+  );
+
+  if (!webhookDispatched && !emailDispatched) {
+    console.warn(
+      `[AstralLead] Email was NOT dispatched to ${recipientEmail}. Configure ASTRAL_LEADS_WEBHOOK_URL or RESEND_API_KEY (+ ASTRAL_EMAIL_FROM) in environment secrets.`,
+    );
+  }
 
   const record: StoredAstralLead = {
     id: randomUUID(),
     timestamp,
-    status: "New Lead",
+    status: leadStatus,
     emailSubject,
     emailRecipient: recipientEmail,
     webhookDispatched,
     emailDispatched,
     ...lead,
   };
-  appendLocalLead(record);
+  try {
+    appendJsonRecord(LEADS_FILE, record);
+  } catch (err) {
+    console.error("[AstralLead] Local backup write skipped:", err);
+  }
 
   return jsonResponse({
     ok: true,
     id: record.id,
+    supabaseSaved,
+    emailDispatched: webhookDispatched || emailDispatched,
     message: "Thank you! Redirecting you to our booking page...",
+  });
+}
+
+interface StoredContactEnquiry {
+  id: string;
+  timestamp: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  reading_type: string | null;
+  preferred_time: string | null;
+  message: string | null;
+  emailSubject: string;
+  emailRecipient: string;
+  webhookDispatched: boolean;
+  emailDispatched: boolean;
+  supabaseSaved: boolean;
+}
+
+export async function handleContactEnquiryRequest(
+  request: Request,
+): Promise<Response> {
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed" }, 405);
+  }
+
+  let body: {
+    source?: unknown;
+    name?: unknown;
+    email?: unknown;
+    phone?: unknown;
+    reading_type?: unknown;
+    preferred_time?: unknown;
+    message?: unknown;
+  };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return jsonResponse({ error: "Invalid JSON request body." }, 400);
+  }
+
+  const source =
+    body.source === "book-a-reading" ? "book-a-reading" : "contact-form";
+  const sourceLabel =
+    source === "book-a-reading" ? "Book a Reading" : "Website Contact Form";
+
+  const name =
+    typeof body.name === "string"
+      ? body.name
+          .replace(/[\r\n]+/g, " ")
+          .trim()
+          .slice(0, 120)
+      : "";
+  const email =
+    typeof body.email === "string"
+      ? body.email
+          .replace(/[\r\n]+/g, "")
+          .trim()
+          .slice(0, 160)
+      : "";
+  const phone =
+    typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
+  const readingType =
+    typeof body.reading_type === "string"
+      ? body.reading_type.trim().slice(0, 120)
+      : "";
+  const preferredTime =
+    typeof body.preferred_time === "string"
+      ? body.preferred_time.trim().slice(0, 160)
+      : "";
+  const message =
+    typeof body.message === "string" ? body.message.trim().slice(0, 2000) : "";
+
+  if (name.length < 2) {
+    return jsonResponse(
+      { error: "Please enter your name (at least 2 characters)." },
+      400,
+    );
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse({ error: "Please enter a valid email address." }, 400);
+  }
+
+  const timestamp = new Date().toISOString();
+  const recipientEmail =
+    process.env["ASTRAL_LEAD_EMAIL"]?.trim() || "astraltarot24@gmail.com";
+  const emailSubject =
+    source === "book-a-reading"
+      ? `New Reading Booking Lead - ${name}${readingType ? ` (${readingType})` : ""}`
+      : `New Contact Form Lead - ${name}${readingType ? ` (${readingType})` : ""}`;
+
+  const textBody = [
+    `New Lead from AstralTarot24.in (${sourceLabel})`,
+    ``,
+    `Timestamp: ${timestamp}`,
+    `Source: ${sourceLabel}`,
+    `Name: ${name}`,
+    `Email ID: ${email}`,
+    `WhatsApp / Phone: ${phone || "Not provided"}`,
+    `Reading Type: ${readingType || "Not specified"}`,
+    `Preferred Date & Time: ${preferredTime || "Not specified"}`,
+    ``,
+    `Message:`,
+    message || "No message provided.",
+  ].join("\n");
+
+  const [webhookDispatched, emailDispatched, supabaseSaved] = await Promise.all(
+    [
+      dispatchWebhook({
+        source,
+        sourceLabel,
+        timestamp,
+        name,
+        email,
+        mobile: phone || "Not provided",
+        readingType: readingType || "General Enquiry",
+        preferredTime: preferredTime || "Not specified",
+        message: message || "No message provided",
+        // Backwards-compatible keys for existing Google Apps Script deployments
+        zodiacSign: readingType || sourceLabel,
+        city: preferredTime || sourceLabel,
+        question1: `Reading: ${readingType || "Not specified"} | Slot: ${preferredTime || "Not specified"}`,
+        question2: message || "No message provided",
+        status: sourceLabel,
+        recipientEmail,
+        emailSubject,
+      }),
+      dispatchResendEmail({
+        recipientEmail,
+        replyToEmail: email,
+        emailSubject,
+        textBody,
+      }),
+      insertSupabaseEnquiry({
+        name,
+        email,
+        phone: phone || null,
+        reading_type: readingType || null,
+        preferred_time: preferredTime || null,
+        message: message || null,
+      }),
+    ],
+  );
+
+  if (!webhookDispatched && !emailDispatched) {
+    console.warn(
+      `[ContactEnquiry] Email was NOT dispatched to ${recipientEmail}. Configure ASTRAL_LEADS_WEBHOOK_URL (Google Apps Script) or RESEND_API_KEY (+ ASTRAL_EMAIL_FROM) in environment secrets.`,
+    );
+  }
+
+  let localSaved = false;
+  const record: StoredContactEnquiry = {
+    id: randomUUID(),
+    timestamp,
+    name,
+    email,
+    phone: phone || null,
+    reading_type: readingType || null,
+    preferred_time: preferredTime || null,
+    message: message || null,
+    emailSubject,
+    emailRecipient: recipientEmail,
+    webhookDispatched,
+    emailDispatched,
+    supabaseSaved,
+  };
+  try {
+    appendJsonRecord(CONTACT_ENQUIRIES_FILE, record);
+    localSaved = true;
+  } catch (err) {
+    console.error("[ContactEnquiry] Local backup write skipped:", err);
+  }
+
+  if (!supabaseSaved && !webhookDispatched && !emailDispatched && !localSaved) {
+    return jsonResponse(
+      {
+        error:
+          "Your message could not be sent right now. Please try again or reach us on WhatsApp.",
+      },
+      500,
+    );
+  }
+
+  return jsonResponse({
+    ok: true,
+    id: record.id,
+    emailDispatched: webhookDispatched || emailDispatched,
+    supabaseSaved,
+    message: "Thank you — your request has been received.",
   });
 }

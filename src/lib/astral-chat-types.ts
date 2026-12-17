@@ -35,6 +35,7 @@ export interface AstralUserProfile {
 export interface AstralLeadInput extends AstralUserProfile {
   question1: string;
   question2: string;
+  stage?: "form-submitted" | "questions-completed";
 }
 
 export function isValidZodiacSign(value: string): boolean {

@@ -13,7 +13,7 @@ Follow these steps under your **`astraltarot24@gmail.com`** Google account to re
 
 3. **Deploy as a Web App**
    - Click **Deploy → New deployment**.
-   - Click the gear icon next to *Select type* and choose **Web app**.
+   - Click the gear icon next to _Select type_ and choose **Web app**.
    - Set:
      - **Execute as:** `Me (astraltarot24@gmail.com)`
      - **Who has access:** `Anyone`
@@ -24,9 +24,10 @@ Follow these steps under your **`astraltarot24@gmail.com`** Google account to re
    - Open **Settings → Secrets** in AI Studio and add:
      - `ASTRAL_LEADS_WEBHOOK_URL` = your copied `https://script.google.com/macros/s/.../exec` URL
      - `ASTRAL_LEAD_EMAIL` = `astraltarot24@gmail.com` (default)
-   - *(Optional)* If you also want standalone transactional email delivery via Resend independently of Google Apps Script, add `RESEND_API_KEY` and `ASTRAL_EMAIL_FROM`.
+   - _(Optional)_ If you also want standalone transactional email delivery via Resend independently of Google Apps Script, add `RESEND_API_KEY` and `ASTRAL_EMAIL_FROM`.
 
-Every lead submitted through the **Astral** chatbot will automatically:
-- Log to your `AstralTarot24_Leads` Google Sheet (`Timestamp | Name | Mobile Number | City | Email ID | Question 1 | Question 2 | Status`).
-- Email `astraltarot24@gmail.com` with subject `New Tarot Reading Lead - [User Name] ([City])`.
+Every submission from the **Website Contact Form** or the **Astral** chatbot will automatically:
+
+- Log to your `AstralTarot24_Leads` Google Sheet (`Timestamp | Name | Zodiac Sign / Reading | Mobile Number | City / Slot | Email ID | Question 1 | Question 2 | Status`).
+- Email `astraltarot24@gmail.com` (`New Website Enquiry - ...` or `New Tarot Reading Lead - ...`).
 - Save to your website's Admin Enquiries dashboard (`/admin/enquiries`).

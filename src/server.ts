@@ -111,6 +111,11 @@ export default {
           await import("./lib/astral-chat.server");
         return await handleAstralLeadRequest(request);
       }
+      if (url.pathname === "/api/contact-enquiry") {
+        const { handleContactEnquiryRequest } =
+          await import("./lib/astral-chat.server");
+        return await handleContactEnquiryRequest(request);
+      }
 
       const mediaResponse = tryServeBlogMedia(request);
       if (mediaResponse) return mediaResponse;
