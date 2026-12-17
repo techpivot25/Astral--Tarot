@@ -334,7 +334,11 @@ function getServerSupabaseClient() {
           headers.delete("Authorization");
         }
         headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
+        return fetch(input, {
+          ...init,
+          headers,
+          signal: init?.signal ?? AbortSignal.timeout(5000),
+        });
       },
     },
     auth: { persistSession: false, autoRefreshToken: false },
@@ -439,6 +443,12 @@ async function dispatchWebhook(
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(10000),
     });
+    if (res.url && res.url.includes("accounts.google.com")) {
+      console.error(
+        '[AstralLead] Google Apps Script redirected to Google Sign-In. Set "Who has access" to "Anyone" in Apps Script Deploy > Manage deployments.',
+      );
+      return false;
+    }
     const text = await res.text();
     if (!res.ok) {
       console.error(

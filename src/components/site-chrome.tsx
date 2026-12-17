@@ -239,6 +239,7 @@ export function EnquiryForm({
       const response = await fetch("/api/contact-enquiry", {
         method: "POST",
         headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           source: effectiveSource,
           name: form.name.trim(),
