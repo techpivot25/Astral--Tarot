@@ -73,13 +73,13 @@ export function DailyHoroscopeSection() {
                     className={`flex flex-col items-center rounded-lg border px-3 py-3 text-center transition ${
                       active
                         ? "border-primary bg-primary/15 text-foreground shadow-[0_0_20px_var(--gold-glow)]"
-                        : "border-border bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"
+                        : "border-border bg-deep/55 text-muted-foreground hover:border-primary/60 hover:bg-card/80 hover:text-foreground"
                     }`}
                   >
                     <span className="text-2xl leading-none text-primary">
                       {sign.symbol}
                     </span>
-                    <span className="mt-2 font-display text-xs font-semibold uppercase tracking-wide text-foreground">
+                    <span className="mt-2 font-body text-xs font-semibold uppercase tracking-wide text-foreground">
                       {sign.name}
                     </span>
                     <span className="mt-1 text-[0.7rem] text-muted-foreground">

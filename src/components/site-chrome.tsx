@@ -99,7 +99,7 @@ export const CAL_LINK = "astraltarot24/tarot-reading";
 
 export function SiteFooter() {
   return (
-    <footer className="footer-cosmos border-t border-border bg-deep py-12">
+    <footer className="footer-cosmos border-t border-border py-12">
       <div className="ornament mb-10">✦ &nbsp; ✦ &nbsp; ✦</div>
       <div className="mx-auto grid max-w-5xl gap-10 px-5 md:grid-cols-4">
         <div>

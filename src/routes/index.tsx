@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   return (
     <main>
-      <section className="hero-cosmos relative flex min-h-[88vh] items-center justify-center overflow-hidden border-b border-border/40 px-5 pt-20 text-center">
+      <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden border-b border-border/40 px-5 pt-20 text-center">
         <HeroGalaxy />
         <div className="celestial-ring-outer pointer-events-none" />
         <div className="celestial-ring pointer-events-none" />
@@ -118,17 +118,29 @@ function HomePage() {
           />
           <div className="grid gap-5 md:grid-cols-3">
             {[
-              "Every reading feels like opening a window I didn't know was there. I felt seen and understood.",
-              "The numerology and tarot combination brought remarkable clarity to a difficult turning point.",
-              "A compassionate, grounded, and deeply accurate reading. I left with peace and direction.",
-            ].map((q, i) => (
-              <figure className="panel p-6" key={q}>
+              {
+                quote:
+                  "Every reading feels like opening a window I didn't know was there. I felt seen and understood.",
+                name: "Ankita Singh",
+              },
+              {
+                quote:
+                  "The numerology and tarot combination brought remarkable clarity to a difficult turning point.",
+                name: "Jatin Kaushik",
+              },
+              {
+                quote:
+                  "A compassionate, grounded, and deeply accurate reading. I left with peace and direction.",
+                name: "Roshika",
+              },
+            ].map(({ quote, name }) => (
+              <figure className="panel p-6" key={name}>
                 <div className="text-primary">★★★★★</div>
                 <blockquote className="mt-4 italic leading-7 text-muted-foreground">
-                  “{q}”
+                  “{quote}”
                 </blockquote>
                 <figcaption className="mt-5 text-sm text-primary">
-                  — Client {i + 1}
+                  — {name}
                 </figcaption>
               </figure>
             ))}

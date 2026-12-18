@@ -39,7 +39,7 @@ export function SlotPicker({
   const nowHour = new Date().getHours();
 
   return (
-    <div className="grid gap-4 rounded-lg border border-border bg-card/60 p-4 sm:grid-cols-[auto_1fr]">
+    <div className="grid gap-4 rounded-lg border border-border bg-deep/45 p-4 sm:grid-cols-[auto_1fr]">
       <Calendar
         mode="single"
         selected={date}

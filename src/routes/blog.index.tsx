@@ -96,7 +96,7 @@ function BlogPage() {
       />
       <section className="section-space">
         <div className="mx-auto max-w-5xl px-5">
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card/60 px-5 py-3.5">
+          <div className="panel mb-8 flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
             <p className="text-sm text-muted-foreground">
               Manage articles, scheduling, rich editing, and view analytics.
             </p>

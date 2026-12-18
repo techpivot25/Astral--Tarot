@@ -241,10 +241,11 @@ html.light {
   color: var(--color-primary);
 }
 @utility panel {
-  border: 1px solid var(--color-border);
+  border: 1px solid
+    color-mix(in oklab, var(--color-primary) 30%, var(--color-border));
   border-radius: var(--radius-lg);
-  background: color-mix(in oklab, var(--color-card) 88%, transparent);
-  box-shadow: 0 16px 50px oklch(0 0 0 / 24%);
+  background: color-mix(in oklab, var(--color-card) 90%, white 10%);
+  box-shadow: 0 20px 50px rgb(10 6 26 / 34%);
 }
 @utility panel-bright {
   border: 1px solid
@@ -565,7 +566,8 @@ html.light .page-intro {
     #faf4e6 82%
   );
 }
-html.light .hero-title {
+html.light .hero-title,
+html.light .hero-script-title {
   color: #24113b;
   text-shadow: 0 2px 24px rgb(217 164 52 / 26%);
 }
@@ -590,11 +592,11 @@ html.light .nav-link[data-status="active"] {
   color: #9a6c12;
 }
 html.light .panel {
-  border-color: #dec692;
-  background: linear-gradient(180deg, #fffcf5 0%, #faf0d8 100%);
+  border-color: #d6b776;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8ebd0 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 80%),
-    0 14px 36px rgb(42 24 66 / 8%);
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    0 14px 36px rgb(42 24 66 / 10%);
 }
 html.light .panel-bright {
   border-color: #d6b776;
@@ -659,8 +661,6 @@ html.light .hero-readability-veil {
     transparent 78%
   );
 }
-.hero-cosmos,
-html.light .hero-cosmos,
 .footer-cosmos,
 html.light .footer-cosmos {
   --background: oklch(0.075 0.025 292);
@@ -668,68 +668,31 @@ html.light .footer-cosmos {
   --primary: oklch(0.74 0.145 86);
   --primary-foreground: oklch(0.13 0.04 293);
   --muted-foreground: oklch(0.97 0.005 86);
-  --border: oklch(0.3 0.095 295 / 55%);
+  --border: color-mix(
+    in oklab,
+    oklch(0.74 0.145 86) 28%,
+    oklch(0.34 0.095 295 / 60%)
+  );
   --deep: oklch(0.055 0.018 292);
   --gold-glow: oklch(0.75 0.16 86 / 35%);
   color: oklch(0.93 0.025 86);
+  border-top-color: color-mix(
+    in oklab,
+    oklch(0.74 0.145 86) 38%,
+    oklch(0.34 0.095 295 / 60%)
+  );
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, oklch(0.125 0.055 293) 90%, white 10%) 0%,
+    oklch(0.105 0.048 293) 100%
+  );
+  box-shadow: 0 -18px 48px rgb(10 6 26 / 38%);
 }
-.hero-cosmos,
-html.light .hero-cosmos {
-  background-color: oklch(0.075 0.025 292);
-}
-.footer-cosmos,
-html.light .footer-cosmos {
-  background-color: oklch(0.055 0.018 292);
-}
-html.light .hero-cosmos .hero-title,
-html.light .hero-cosmos .hero-script-title {
-  color: var(--color-primary);
-  text-shadow: 0 0 26px var(--gold-glow);
-}
-html.light .hero-cosmos .eyebrow,
-html.light .hero-cosmos .ornament,
-html.light .hero-cosmos .text-primary,
-html.light .hero-cosmos .hover\:text-primary:hover,
 html.light .footer-cosmos .eyebrow,
 html.light .footer-cosmos .ornament,
 html.light .footer-cosmos .text-primary,
 html.light .footer-cosmos .hover\:text-primary:hover {
   color: var(--color-primary);
-}
-html.light .hero-cosmos .celestial-ring {
-  border-color: color-mix(in oklab, var(--color-primary) 22%, transparent);
-}
-html.light .hero-cosmos .celestial-ring::before {
-  border-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
-}
-html.light .hero-cosmos .celestial-ring::after {
-  border-top-color: var(--color-primary);
-}
-html.light .hero-cosmos .celestial-ring-outer {
-  border-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
-}
-html.light .hero-cosmos .galaxy-nebula-one {
-  background: radial-gradient(
-    ellipse at center,
-    oklch(0.42 0.19 295 / 36%),
-    oklch(0.28 0.14 265 / 16%) 55%,
-    transparent 76%
-  );
-}
-html.light .hero-cosmos .galaxy-nebula-two {
-  background: radial-gradient(
-    ellipse at center,
-    oklch(0.72 0.14 86 / 20%),
-    oklch(0.42 0.16 310 / 16%) 55%,
-    transparent 76%
-  );
-}
-html.light .hero-cosmos .hero-readability-veil {
-  background: radial-gradient(
-    ellipse 58% 48% at 50% 50%,
-    oklch(0.075 0.025 292 / 58%),
-    transparent 78%
-  );
 }
 .horoscope-cosmos,
 html.light .horoscope-cosmos {
@@ -746,10 +709,15 @@ html.light .horoscope-cosmos {
   --gold-glow: oklch(0.75 0.16 86 / 35%);
   color: oklch(0.93 0.025 86);
 }
+.horoscope-cosmos.panel,
 html.light .horoscope-cosmos.panel {
-  border-color: oklch(0.3 0.095 295 / 55%);
-  background: color-mix(in oklab, oklch(0.125 0.055 293) 94%, transparent);
-  box-shadow: 0 20px 50px rgb(15 10 36 / 22%);
+  border-color: color-mix(
+    in oklab,
+    oklch(0.74 0.145 86) 30%,
+    oklch(0.3 0.095 295 / 55%)
+  );
+  background: color-mix(in oklab, oklch(0.125 0.055 293) 90%, white 10%);
+  box-shadow: 0 20px 50px rgb(10 6 26 / 34%);
 }
 html.light .horoscope-cosmos .panel-bright {
   border-color: color-mix(

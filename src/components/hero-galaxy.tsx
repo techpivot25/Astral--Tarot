@@ -173,7 +173,7 @@ export function HeroGalaxy() {
     let smoothX = 0;
     let smoothY = 0;
 
-    const isLight = false;
+    let isLight = document.documentElement.classList.contains("light");
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -730,9 +730,22 @@ export function HeroGalaxy() {
       rafId = window.requestAnimationFrame(tick);
     }
 
+    const themeObserver = new MutationObserver(() => {
+      const next = document.documentElement.classList.contains("light");
+      if (next !== isLight) {
+        isLight = next;
+        drawFrame();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
+      themeObserver.disconnect();
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
     };

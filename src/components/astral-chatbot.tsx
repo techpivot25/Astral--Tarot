@@ -438,7 +438,7 @@ export function AstralChatbot() {
   return (
     <section
       aria-label="Astral Tarot Chat Assistant"
-      className="fixed bottom-4 right-4 z-50 flex h-[min(86vh,640px)] w-[min(calc(100vw-2rem),420px)] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
+      className="fixed bottom-4 right-4 z-50 flex h-[min(86vh,640px)] w-[min(calc(100vw-2rem),420px)] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_oklab,var(--color-primary)_30%,var(--color-border))] bg-[color-mix(in_oklab,var(--color-card)_90%,white_10%)] text-card-foreground shadow-[0_20px_50px_rgb(10_6_26/34%)]"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-border bg-deep px-4 py-3">
