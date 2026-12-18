@@ -4,30 +4,25 @@ import type { LucideIcon } from "lucide-react";
 import guideStory from "@/assets/guide-story.jpg";
 import { CallToAction } from "@/components/site-content";
 import { PageIntro, SectionHeading } from "@/components/site-chrome";
+import { buildPageHead, resolveAbsoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "About Your Tarot Guide | Astral Tarot 24" },
-      {
-        name: "description",
-        content:
-          "Meet the reader behind Astral Tarot 24 and discover her philosophy and expertise.",
+  head: () =>
+    buildPageHead({
+      title: "About Your Tarot Guide | Astral Tarot 24",
+      description:
+        "Discover over a decade of Rider-Waite tarot and Vedic numerology practice at Astral Tarot 24—compassionate, confidential readings tailored to you.",
+      path: "/about",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: "About Your Tarot Guide | Astral Tarot 24",
+        url: resolveAbsoluteUrl("/about"),
+        description:
+          "Over ten years of Rider-Waite tarot, Vedic numerology, and past life regression experience.",
       },
-      {
-        property: "og:title",
-        content: "About Your Tarot Guide | Astral Tarot 24",
-      },
-      {
-        property: "og:description",
-        content:
-          "A decade of practice and hundreds of readings, guided by intuition and care.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    }),
   component: AboutPage,
 });
 function AboutPage() {
@@ -46,7 +41,7 @@ function AboutPage() {
     [Clock3, "Available 24/7"],
   ];
   return (
-    <main>
+    <main id="main-content">
       <PageIntro
         eyebrow="The reader behind the cards"
         title="Meet Your Guide Through the Stars"
@@ -67,13 +62,14 @@ function AboutPage() {
           <div className="relative">
             <img
               src={guideStory}
-              alt="Tarot guide lighting a traditional lamp"
+              alt="Tarot and numerology guide lighting a traditional diya lamp at Astral Tarot 24"
               width={912}
               height={1200}
               loading="lazy"
-              className="h-[34rem] w-full rounded-lg object-cover"
+              decoding="async"
+              className="h-80 w-full rounded-lg object-cover sm:h-[28rem] md:h-[34rem]"
             />
-            <div className="panel-bright absolute -bottom-4 -right-4 p-4 text-center">
+            <div className="panel-bright absolute bottom-3 right-3 p-4 text-center sm:-bottom-4 sm:-right-4">
               <strong className="font-display text-primary">10+</strong>
               <span className="block text-xs uppercase">years of practice</span>
             </div>

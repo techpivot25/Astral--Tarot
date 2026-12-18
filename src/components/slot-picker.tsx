@@ -39,16 +39,18 @@ export function SlotPicker({
   const nowHour = new Date().getHours();
 
   return (
-    <div className="grid gap-4 rounded-lg border border-border bg-deep/45 p-4 sm:grid-cols-[auto_1fr]">
-      <Calendar
-        mode="single"
-        selected={date}
-        month={month}
-        onMonthChange={setMonth}
-        onSelect={(d) => onChange(d, undefined)}
-        disabled={(d) => isBefore(d, today) || isSunday(d)}
-        className="pointer-events-auto p-0"
-      />
+    <div className="grid gap-4 rounded-lg border border-border bg-deep/45 p-3 sm:grid-cols-[auto_1fr] sm:p-4">
+      <div className="overflow-x-auto">
+        <Calendar
+          mode="single"
+          selected={date}
+          month={month}
+          onMonthChange={setMonth}
+          onSelect={(d) => onChange(d, undefined)}
+          disabled={(d) => isBefore(d, today) || isSunday(d)}
+          className="pointer-events-auto mx-auto p-0 sm:mx-0"
+        />
+      </div>
       <div>
         <p className="eyebrow text-[0.72rem]">
           {date ? format(date, "EEEE, d MMMM") : "Pick a date first"}

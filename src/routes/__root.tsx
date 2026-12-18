@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { buildOrganizationJsonLd, safeJsonLd } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -85,8 +86,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     head: () => ({
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        {
+          name: "viewport",
+          content: "width=device-width, initial-scale=1, viewport-fit=cover",
+        },
+        { name: "theme-color", content: "#120b1f" },
         { name: "author", content: "Astral Tarot 24" },
+        { name: "format-detection", content: "telephone=no" },
       ],
       links: [
         {
@@ -111,6 +117,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         {
           rel: "apple-touch-icon",
           href: "/assets/aistudio/favicon.icon_864edef1.jpg",
+        },
+        {
+          rel: "alternate",
+          type: "application/xml",
+          title: "Sitemap",
+          href: "/sitemap.xml",
+        },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: safeJsonLd(buildOrganizationJsonLd()),
         },
       ],
     }),
@@ -152,6 +170,12 @@ function RootComponent() {
         <Outlet />
       ) : (
         <div className="site-shell">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+          >
+            Skip to main content
+          </a>
           <SiteHeader />
           <Outlet />
           <SiteFooter />

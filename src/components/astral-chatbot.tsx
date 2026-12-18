@@ -427,7 +427,7 @@ export function AstralChatbot() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Ask Astral tarot chat"
-        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 rounded-full border border-primary/50 bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-[0_8px_30px_var(--gold-glow)] transition hover:scale-[1.03] hover:bg-primary/95"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-50 inline-flex items-center gap-2.5 rounded-full border border-primary/50 bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-[0_8px_30px_var(--gold-glow)] transition hover:scale-[1.03] hover:bg-primary/95"
       >
         <Sparkles className="size-4 shrink-0" />
         <span>Ask Astral</span>
@@ -438,7 +438,7 @@ export function AstralChatbot() {
   return (
     <section
       aria-label="Astral Tarot Chat Assistant"
-      className="fixed bottom-4 right-4 z-50 flex h-[min(86vh,640px)] w-[min(calc(100vw-2rem),420px)] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_oklab,var(--color-primary)_30%,var(--color-border))] bg-[color-mix(in_oklab,var(--color-card)_90%,white_10%)] text-card-foreground shadow-[0_20px_50px_rgb(10_6_26/34%)]"
+      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-50 flex h-[min(86dvh,640px)] max-h-[calc(100dvh-1.5rem)] w-[min(calc(100vw-1.5rem),420px)] flex-col overflow-hidden rounded-2xl border border-[color-mix(in_oklab,var(--color-primary)_30%,var(--color-border))] bg-[color-mix(in_oklab,var(--color-card)_90%,white_10%)] text-card-foreground shadow-[0_20px_50px_rgb(10_6_26/34%)] sm:bottom-4 sm:right-4"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-border bg-deep px-4 py-3">
@@ -763,7 +763,7 @@ export function AstralChatbot() {
                   : "Ask Astral your tarot question..."
             }
             aria-label="Ask Astral a question"
-            className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-10 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:text-xs"
           />
           {!restricted && (
             <Button

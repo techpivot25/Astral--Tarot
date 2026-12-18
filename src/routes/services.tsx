@@ -1,38 +1,104 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CallToAction, services } from "@/components/site-content";
+import {
+  CallToAction,
+  ServiceMedia,
+  services,
+} from "@/components/site-content";
 import { PageIntro, SectionHeading } from "@/components/site-chrome";
+import {
+  buildPageHead,
+  resolveAbsoluteUrl,
+  resolveSiteOrigin,
+} from "@/lib/seo";
+
+const SERVICE_FAQS = [
+  [
+    "Do I need to believe in tarot for it to work?",
+    "No. An open mind and willingness to reflect are all you need.",
+  ],
+  [
+    "How should I prepare for my reading?",
+    "Bring one or two clear intentions, and choose a calm space where you can be present.",
+  ],
+  [
+    "Are online readings as accurate as in-person?",
+    "Yes. Intuition and insight are not limited by physical distance.",
+  ],
+  [
+    "Can tarot predict the future?",
+    "Tarot illuminates patterns and possibilities, helping you make empowered choices.",
+  ],
+  [
+    "How often should I get a reading?",
+    "Whenever you reach a crossroads or feel ready for fresh perspective.",
+  ],
+] as const;
 
 export const Route = createFileRoute("/services")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Tarot Reading Services | Astral Tarot 24" },
-      {
-        name: "description",
-        content:
-          "Choose a personal tarot, numerology, or online reading with Astral Tarot 24.",
-      },
-      {
-        property: "og:title",
-        content: "Tarot Reading Services | Astral Tarot 24",
-      },
-      {
-        property: "og:description",
-        content:
-          "Personal tarot and numerology readings for clarity and guidance.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => {
+    const origin = resolveSiteOrigin();
+    return buildPageHead({
+      title: "Tarot & Numerology Services | Astral Tarot 24",
+      description:
+        "Explore one-on-one tarot readings, Vedic numerology combined sessions, and worldwide online video consultations tailored to clarity and guidance.",
+      path: "/services",
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          serviceType: "Tarot & Numerology Consultations",
+          provider: { "@id": `${origin}/#organization` },
+          url: resolveAbsoluteUrl("/services"),
+          areaServed: ["India", "Worldwide"],
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Tarot & Numerology Readings",
+            itemListElement: [
+              {
+                "@type": "Offer",
+                name: "One-on-One Tarot Reading",
+                price: "1500",
+                priceCurrency: "INR",
+              },
+              {
+                "@type": "Offer",
+                name: "Numerology + Tarot Combined",
+                price: "2500",
+                priceCurrency: "INR",
+              },
+              {
+                "@type": "Offer",
+                name: "Online Reading",
+                price: "1200",
+                priceCurrency: "INR",
+              },
+            ],
+          },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: SERVICE_FAQS.map(([question, answer]) => ({
+            "@type": "Question",
+            name: question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: answer,
+            },
+          })),
+        },
+      ],
+    });
+  },
   component: ServicesPage,
 });
 
 function ServicesPage() {
   return (
-    <main>
+    <main id="main-content">
       <PageIntro
         eyebrow="Sacred offerings"
         title="Choose Your Path to Clarity"
@@ -43,15 +109,13 @@ function ServicesPage() {
           {services.map((s, i) => (
             <article
               key={s.title}
-              className="panel grid overflow-hidden md:grid-cols-2"
+              className="panel group grid overflow-hidden md:grid-cols-2"
             >
-              <img
+              <ServiceMedia
                 src={s.image}
                 alt={s.title}
-                width={1200}
-                height={800}
-                loading="lazy"
-                className={`h-full min-h-72 w-full object-cover ${i % 2 ? "md:order-2" : ""}`}
+                variant={s.variant}
+                className={`h-full min-h-72 w-full ${i % 2 ? "md:order-2" : ""}`}
               />
               <div className="flex flex-col justify-center p-7 md:p-10">
                 <p className="eyebrow">{s.eyebrow}</p>
@@ -119,28 +183,6 @@ function HowItWorks() {
   );
 }
 function Faq() {
-  const qs = [
-    [
-      "Do I need to believe in tarot for it to work?",
-      "No. An open mind and willingness to reflect are all you need.",
-    ],
-    [
-      "How should I prepare for my reading?",
-      "Bring one or two clear intentions, and choose a calm space where you can be present.",
-    ],
-    [
-      "Are online readings as accurate as in-person?",
-      "Yes. Intuition and insight are not limited by physical distance.",
-    ],
-    [
-      "Can tarot predict the future?",
-      "Tarot illuminates patterns and possibilities, helping you make empowered choices.",
-    ],
-    [
-      "How often should I get a reading?",
-      "Whenever you reach a crossroads or feel ready for fresh perspective.",
-    ],
-  ];
   return (
     <section className="section-space">
       <div className="mx-auto max-w-2xl px-5">
@@ -148,11 +190,11 @@ function Faq() {
           eyebrow="Questions"
           title="Frequently Asked Questions"
         />
-        {qs.map(([q, a]) => (
+        {SERVICE_FAQS.map(([q, a]) => (
           <details className="panel mb-3 p-5" key={q}>
-            <summary className="flex items-center justify-between text-sm font-medium uppercase tracking-wide">
-              {q}
-              <ChevronDown className="size-4 text-primary" />
+            <summary className="flex items-center justify-between gap-3 text-sm font-medium uppercase tracking-wide">
+              <span>{q}</span>
+              <ChevronDown className="size-4 shrink-0 text-primary" />
             </summary>
             <p className="pt-4 text-muted-foreground">{a}</p>
           </details>

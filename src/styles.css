@@ -116,6 +116,9 @@ html.light {
   }
 }
 @keyframes orbit-reverse {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
   to {
     transform: translate(-50%, -50%) rotate(-360deg);
   }
@@ -157,6 +160,88 @@ html.light {
     transform: translate3d(8px, 12px, 0);
   }
 }
+@keyframes service-pan-tarot {
+  0% {
+    transform: scale(1.03) translate3d(-1.2%, 0.5%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(1.2%, -1.4%, 0);
+  }
+}
+@keyframes service-pan-wheel {
+  0% {
+    transform: scale(1.03) rotate(-0.8deg);
+  }
+  100% {
+    transform: scale(1.11) rotate(0.9deg);
+  }
+}
+@keyframes service-pan-cosmos {
+  0% {
+    transform: scale(1.03) translate3d(1.2%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -1.2%, 0);
+  }
+}
+@keyframes candle-flicker {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(0.96);
+  }
+  35% {
+    opacity: 0.82;
+    transform: scale(1.08);
+  }
+  65% {
+    opacity: 0.58;
+    transform: scale(0.99);
+  }
+  85% {
+    opacity: 0.88;
+    transform: scale(1.05);
+  }
+}
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  30% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, -42px, 0) scale(1.15);
+  }
+}
+@keyframes sky-glint {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translate3d(-24px, -14px, 0) rotate(22deg) scaleX(0.4);
+  }
+  80% {
+    opacity: 0.85;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(110px, 46px, 0) rotate(22deg) scaleX(1.15);
+  }
+}
+@keyframes shimmer-sweep {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: translate3d(-35%, 0, 0);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate3d(35%, 0, 0);
+  }
+}
 
 @layer base {
   * {
@@ -164,6 +249,9 @@ html.light {
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     margin: 0;
@@ -172,6 +260,15 @@ html.light {
     font-family: var(--font-body);
     font-size: 17px;
     letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
   button,
   input,
@@ -207,31 +304,34 @@ html.light {
 
 @utility hero-title {
   font-family: "Bonheur Royale", cursive;
-  font-size: clamp(2.85rem, 6vw, 4.75rem);
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0.01em;
   text-transform: none;
+  text-wrap: balance;
   color: var(--color-primary);
   text-shadow: 0 0 26px var(--gold-glow);
 }
 @utility hero-script-title {
   font-family: "Bonheur Royale", cursive;
-  font-size: clamp(3rem, 6.8vw, 5.25rem);
+  font-size: clamp(2.75rem, 6.8vw, 5.25rem);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0.01em;
   text-transform: none;
+  text-wrap: balance;
   color: var(--color-primary);
   text-shadow: 0 0 28px var(--gold-glow);
 }
 @utility section-title {
   font-family: "Bonheur Royale", cursive;
-  font-size: clamp(2.35rem, 4.6vw, 3.6rem);
+  font-size: clamp(2.25rem, 4.6vw, 3.6rem);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: 0.01em;
   text-transform: none;
+  text-wrap: balance;
 }
 @utility eyebrow {
   font-family: var(--font-body);
@@ -241,16 +341,26 @@ html.light {
   color: var(--color-primary);
 }
 @utility panel {
-  border: 1px solid
-    color-mix(in oklab, var(--color-primary) 30%, var(--color-border));
+  border: 1px solid var(--color-border);
+  border-color: color-mix(
+    in oklab,
+    var(--color-primary) 30%,
+    var(--color-border)
+  );
   border-radius: var(--radius-lg);
+  background: var(--color-card);
   background: color-mix(in oklab, var(--color-card) 90%, white 10%);
   box-shadow: 0 20px 50px rgb(10 6 26 / 34%);
 }
 @utility panel-bright {
-  border: 1px solid
-    color-mix(in oklab, var(--color-primary) 30%, var(--color-border));
+  border: 1px solid var(--color-border);
+  border-color: color-mix(
+    in oklab,
+    var(--color-primary) 30%,
+    var(--color-border)
+  );
   border-radius: var(--radius-lg);
+  background: var(--color-card);
   background: color-mix(in oklab, var(--color-card) 90%, white 10%);
   box-shadow: 0 16px 50px oklch(0 0 0 / 24%);
   transition:
@@ -293,7 +403,8 @@ html.light {
 
 .site-shell {
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-x: clip;
   background-image:
     radial-gradient(
       circle at 50% 0%,
@@ -443,6 +554,73 @@ html.light {
 .hero-moon-orb {
   animation: float-orb-slow 9s ease-in-out infinite;
 }
+.service-pan-tarot {
+  will-change: transform;
+  animation: service-pan-tarot 14s ease-in-out infinite alternate;
+}
+.service-pan-wheel {
+  will-change: transform;
+  animation: service-pan-wheel 16s ease-in-out infinite alternate;
+}
+.service-pan-cosmos {
+  will-change: transform;
+  animation: service-pan-cosmos 15s ease-in-out infinite alternate;
+}
+.service-candle-glow {
+  background: radial-gradient(
+    circle,
+    rgb(255 210 112 / 65%) 0%,
+    rgb(250 165 60 / 28%) 42%,
+    transparent 74%
+  );
+  animation: candle-flicker 3.6s ease-in-out infinite;
+}
+.service-ember {
+  animation: ember-rise 4.8s ease-out infinite;
+}
+.service-wheel-aura {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgb(250 204 107 / 24%) 55deg,
+    transparent 120deg,
+    rgb(167 139 250 / 22%) 210deg,
+    transparent 300deg
+  );
+  animation: orbit-centered 36s linear infinite;
+}
+.service-wheel-ring {
+  animation: orbit-reverse 48s linear infinite;
+}
+.service-horizon-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 208 118 / 44%) 0%,
+    rgb(192 132 252 / 18%) 48%,
+    transparent 75%
+  );
+  animation: candle-flicker 5.5s ease-in-out infinite;
+}
+.service-twinkle-star {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.service-sky-glint {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 244 214 / 85%) 75%,
+    #ffffff 100%
+  );
+  animation: sky-glint 7.5s ease-in-out infinite;
+}
+.service-sheen {
+  background: radial-gradient(
+    ellipse 45% 90% at 50% 50%,
+    rgb(250 212 120 / 18%),
+    transparent 70%
+  );
+  animation: shimmer-sweep 9s ease-in-out infinite;
+}
 .tarot-fan {
   display: flex;
   justify-content: center;
@@ -484,15 +662,29 @@ details summary::-webkit-details-marker {
   display: none;
 }
 @media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+  .tarot-fan {
+    min-height: 210px;
+  }
   .tarot-card {
     width: 96px;
     margin-inline: -24px;
   }
   .page-intro {
-    padding-top: 8rem;
+    padding: 7.5rem 0 4.5rem;
   }
   .section-space {
-    padding-inline: 1.25rem;
+    padding-inline: 1rem;
+  }
+}
+@media (max-width: 380px) {
+  .tarot-card {
+    width: 82px;
+    margin-inline: -22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

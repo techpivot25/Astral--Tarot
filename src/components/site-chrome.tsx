@@ -24,6 +24,9 @@ export function Brand({ size = "sm" }: { size?: "sm" | "lg" }) {
       <img
         src="/assets/aistudio/logo-logo_875fa064.webp"
         alt="Astral Tarot 24"
+        width={1536}
+        height={1024}
+        decoding="async"
         className={`${size === "lg" ? "h-12" : "h-10"} w-auto object-contain`}
       />
     </Link>
@@ -112,48 +115,86 @@ export function SiteFooter() {
         <FooterList
           title="Services"
           items={[
-            "Tarot Card Reading",
-            "Numerology + Tarot",
-            "Online Reading",
-            "Past Life Analysis",
+            { label: "Tarot Card Reading", to: "/services" },
+            { label: "Numerology + Tarot", to: "/services" },
+            { label: "Online Reading", to: "/services" },
+            { label: "Book a Session", to: "/contact" },
           ]}
         />
         <FooterList
           title="Navigate"
-          items={["Home", "About", "Blog", "Contact"]}
+          items={[
+            { label: "Home", to: "/" },
+            { label: "About", to: "/about" },
+            { label: "Blog", to: "/blog" },
+            { label: "Contact", to: "/contact" },
+          ]}
         />
         <div>
           <p className="eyebrow">Connect</p>
-          <p className="mt-4 text-sm leading-7 text-muted-foreground">
-            WhatsApp
-            <br />
-            {CONTACT_PHONE}
-            <br />
-            <br />
-            Email
-            <br />
-            {CONTACT_EMAIL}
-            <br />
-            <br />
-            Mon–Fri, 11am–6pm IST
-          </p>
+          <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground">
+            <div>
+              <span className="block text-xs uppercase tracking-wider text-primary/80">
+                WhatsApp
+              </span>
+              <a
+                href={`https://wa.me/${CONTACT_PHONE_DIGITS}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-0.5 transition hover:text-primary"
+              >
+                {CONTACT_PHONE}
+              </a>
+            </div>
+            <div>
+              <span className="block text-xs uppercase tracking-wider text-primary/80">
+                Email
+              </span>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-block break-all py-0.5 transition hover:text-primary"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+            <p className="text-xs text-muted-foreground/85">
+              Mon–Sat, 11am–7pm IST
+            </p>
+          </div>
         </div>
       </div>
       <div className="mx-auto mt-12 flex max-w-5xl flex-col justify-between gap-3 border-t border-border px-5 pt-6 text-xs text-muted-foreground sm:flex-row">
         <span>© 2026 Astral Tarot 24. All rights reserved.</span>
-        <span>Privacy Policy &nbsp;&nbsp; Terms of Service</span>
+        <span>Private &amp; Confidential Consultations</span>
       </div>
     </footer>
   );
 }
 
-function FooterList({ title, items }: { title: string; items: string[] }) {
+function FooterList({
+  title,
+  items,
+}: {
+  title: string;
+  items: Array<{
+    label: string;
+    to: "/" | "/services" | "/about" | "/blog" | "/contact";
+  }>;
+}) {
   return (
     <div>
       <p className="eyebrow">{title}</p>
-      <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-        {items.map((i) => (
-          <li key={i}>✦ &nbsp;{i}</li>
+      <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+        {items.map((item) => (
+          <li key={item.label}>
+            <Link
+              to={item.to}
+              className="inline-flex items-center gap-2 py-0.5 transition hover:text-primary"
+            >
+              <span aria-hidden="true">✦</span>
+              <span>{item.label}</span>
+            </Link>
+          </li>
         ))}
       </ul>
     </div>
@@ -290,6 +331,7 @@ export function EnquiryForm({
       <Field label="Your name">
         <input
           required
+          autoComplete="name"
           placeholder="Enter your name"
           value={form.name}
           onChange={set("name")}
@@ -299,6 +341,7 @@ export function EnquiryForm({
         <input
           required
           type="email"
+          autoComplete="email"
           placeholder="you@email.com"
           value={form.email}
           onChange={set("email")}
@@ -306,6 +349,8 @@ export function EnquiryForm({
       </Field>
       <Field label="WhatsApp / phone">
         <input
+          type="tel"
+          autoComplete="tel"
           placeholder="+91 00000 00000"
           value={form.phone}
           onChange={set("phone")}

@@ -6,29 +6,25 @@ import {
   EnquiryForm,
   PageIntro,
 } from "@/components/site-chrome";
+import { buildPageHead, resolveAbsoluteUrl } from "@/lib/seo";
+
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Book a Tarot Reading | Astral Tarot 24" },
-      {
-        name: "description",
-        content:
-          "Contact Astral Tarot 24 to book your personal tarot or numerology reading.",
+  head: () =>
+    buildPageHead({
+      title: "Book a Tarot Reading | Astral Tarot 24",
+      description:
+        "Schedule your personal tarot or numerology reading online or via WhatsApp with Astral Tarot 24. Pick a time slot and receive prompt confirmation.",
+      path: "/contact",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        name: "Book a Tarot Reading | Astral Tarot 24",
+        url: resolveAbsoluteUrl("/contact"),
+        description:
+          "Book a personal tarot reading, Vedic numerology session, or online consultation.",
       },
-      {
-        property: "og:title",
-        content: "Book a Tarot Reading | Astral Tarot 24",
-      },
-      {
-        property: "og:description",
-        content:
-          "Begin your reading and receive compassionate personal guidance.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    }),
   component: ContactPage,
 });
 function ContactPage() {
@@ -39,7 +35,7 @@ function ContactPage() {
     [Clock, "Online readings", "Available worldwide via video call or chat"],
   ] as const;
   return (
-    <main>
+    <main id="main-content">
       <PageIntro
         eyebrow="Get in touch"
         title="Begin Your Reading"

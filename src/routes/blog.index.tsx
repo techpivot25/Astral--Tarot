@@ -9,26 +9,30 @@ import { formatDate, readingTime } from "@/lib/blog-admin";
 import { listPublicPostsFn } from "@/lib/blog-cms.functions";
 import { hasAdminSession } from "@/lib/admin-session";
 import tarotHands from "@/assets/tarot-hands.jpg";
+import {
+  buildPageHead,
+  resolveAbsoluteUrl,
+  resolveSiteOrigin,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "The Astral Journal | Astral Tarot 24" },
-      {
-        name: "description",
-        content:
-          "Tarot card meanings, numerology guidance, and spiritual wisdom for everyday life.",
+  head: () => {
+    const origin = resolveSiteOrigin();
+    return buildPageHead({
+      title: "The Astral Journal – Tarot & Numerology | Astral Tarot 24",
+      description:
+        "Read practical tarot card meanings, lunar phase guides, birth chart insights, and daily spiritual rituals curated by Astral Tarot 24.",
+      path: "/blog",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        name: "The Astral Journal",
+        url: resolveAbsoluteUrl("/blog"),
+        publisher: { "@id": `${origin}/#organization` },
       },
-      { property: "og:title", content: "The Astral Journal | Astral Tarot 24" },
-      {
-        property: "og:description",
-        content: "Insights and wisdom from Astral Tarot 24.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    });
+  },
   component: BlogPage,
 });
 
@@ -88,7 +92,7 @@ function BlogPage() {
   const featured = all[0];
 
   return (
-    <main>
+    <main id="main-content">
       <PageIntro
         eyebrow="Insights & wisdom"
         title="The Astral Journal"
@@ -120,6 +124,8 @@ function BlogPage() {
                 alt={featured.alt}
                 width={1200}
                 height={800}
+                decoding="async"
+                fetchPriority="high"
                 className="h-full min-h-72 w-full object-cover"
               />
               <div className="flex flex-col justify-center p-8">
@@ -164,6 +170,7 @@ function BlogPage() {
                     width={1200}
                     height={800}
                     loading="lazy"
+                    decoding="async"
                     className="h-40 w-full object-cover opacity-60"
                   />
                   <span className="eyebrow absolute left-4 top-4 rounded bg-background/80 px-2 py-1 text-[.66rem]">

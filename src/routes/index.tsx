@@ -8,35 +8,70 @@ import { ServiceCards, TransformAreasStrip } from "@/components/site-content";
 import { DailyHoroscopeSection } from "@/components/daily-horoscope";
 import { HeroGalaxy } from "@/components/hero-galaxy";
 import { JupiterPlanet, SaturnPlanet } from "@/components/hero-planets";
+import {
+  buildPageHead,
+  resolveAbsoluteUrl,
+  resolveSiteOrigin,
+} from "@/lib/seo";
+
+const TAROT_FAN_GALLERY = [
+  {
+    src: tarotHands,
+    alt: "Hands laying a candlelit Major Arcana tarot spread for an intuitive reading",
+  },
+  {
+    src: astrologyWheel,
+    alt: "Carved zodiac wheel and celestial numerology birth chart symbols",
+  },
+  {
+    src: onlineReading,
+    alt: "Starlit horizon symbolizing worldwide online tarot consultations",
+  },
+  {
+    src: tarotHands,
+    alt: "Personalized one-on-one tarot card reading for love and career clarity",
+  },
+  {
+    src: astrologyWheel,
+    alt: "Vedic numerology and tarot alignment chart for life path guidance",
+  },
+] as const;
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Astral Tarot 24 | Tarot & Numerology Readings" },
-      {
-        name: "description",
-        content:
-          "Personal tarot and numerology readings that illuminate your path, clarify your present, and guide your future.",
+  head: () => {
+    const origin = resolveSiteOrigin();
+    return buildPageHead({
+      title: "Astral Tarot 24 | Tarot & Numerology Readings",
+      description:
+        "Personal tarot and numerology readings by Astral Tarot 24 that illuminate your path, clarify relationships and career, and guide your future.",
+      path: "/",
+      imageAlt:
+        "Candlelit tarot reading table at Astral Tarot 24 for personal tarot and numerology guidance",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "Astral Tarot 24",
+        url: origin,
+        description:
+          "Personal tarot card readings, Vedic numerology consultations, daily horoscopes, and spiritual insights.",
+        publisher: {
+          "@id": `${origin}/#organization`,
+        },
+        potentialAction: {
+          "@type": "ReserveAction",
+          target: resolveAbsoluteUrl("/contact"),
+          name: "Book a Tarot or Numerology Reading",
+        },
       },
-      {
-        property: "og:title",
-        content: "Astral Tarot 24 | Tarot & Numerology Readings",
-      },
-      {
-        property: "og:description",
-        content: "Unlock the secrets the stars hold for you.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    });
+  },
   component: HomePage,
 });
 
 function HomePage() {
   return (
-    <main>
+    <main id="main-content">
       <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden border-b border-border/40 px-5 pt-20 text-center">
         <HeroGalaxy />
         <div className="celestial-ring-outer pointer-events-none" />
@@ -86,20 +121,15 @@ function HomePage() {
             copy="Each card holds a universe of meaning. Hover to reveal the wisdom within."
           />
           <div className="tarot-fan">
-            {[
-              tarotHands,
-              astrologyWheel,
-              onlineReading,
-              tarotHands,
-              astrologyWheel,
-            ].map((img, i) => (
+            {TAROT_FAN_GALLERY.map((card, i) => (
               <img
                 key={i}
-                src={img}
-                alt={`Mystical tarot card ${i + 1}`}
+                src={card.src}
+                alt={card.alt}
                 width={1200}
                 height={800}
                 loading="lazy"
+                decoding="async"
                 className="tarot-card"
               />
             ))}

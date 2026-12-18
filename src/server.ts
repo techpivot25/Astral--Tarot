@@ -97,6 +97,88 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function resolvePublicOrigin(request: Request): string {
+  const envOrigin = process.env["APP_URL"] || process.env["URL"] || "";
+  if (envOrigin) {
+    try {
+      const parsed = new URL(envOrigin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall back to request headers
+    }
+  }
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  if (forwardedHost) {
+    const proto = forwardedProto === "http" ? "http" : "https";
+    return `${proto}://${forwardedHost}`;
+  }
+  const url = new URL(request.url);
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    return url.origin;
+  }
+  return url.origin;
+}
+
+async function tryServeSitemap(request: Request): Promise<Response | null> {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  if (url.pathname !== "/sitemap.xml") return null;
+
+  const [{ sitemapXML }, { listPublicPosts }, { posts: staticPosts }] =
+    await Promise.all([
+      import("./lib/sitemap"),
+      import("./lib/blog-cms.server"),
+      import("./lib/posts"),
+    ]);
+
+  const origin = resolvePublicOrigin(request);
+  const staticEntries = [
+    { path: "/" },
+    { path: "/services" },
+    { path: "/about" },
+    { path: "/blog" },
+    { path: "/contact" },
+  ];
+
+  const livePosts = await listPublicPosts().catch(() => []);
+  const seenSlugs = new Set<string>();
+  const blogEntries: Array<{ path: string; lastmod?: string }> = [];
+
+  for (const post of livePosts) {
+    if (!post.slug || seenSlugs.has(post.slug)) continue;
+    seenSlugs.add(post.slug);
+    blogEntries.push({
+      path: `/blog/${post.slug}`,
+      lastmod:
+        (post.updated_at || post.publish_date || "").slice(0, 10) || undefined,
+    });
+  }
+
+  for (const post of staticPosts) {
+    if (!post.slug || seenSlugs.has(post.slug)) continue;
+    seenSlugs.add(post.slug);
+    blogEntries.push({ path: `/blog/${post.slug}` });
+  }
+
+  const xml = sitemapXML(origin, [...staticEntries, ...blogEntries]);
+  return new Response(request.method === "HEAD" ? null : xml, {
+    status: 200,
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
@@ -116,6 +198,9 @@ export default {
           await import("./lib/astral-chat.server");
         return await handleContactEnquiryRequest(request);
       }
+
+      const sitemapResponse = await tryServeSitemap(request);
+      if (sitemapResponse) return sitemapResponse;
 
       const mediaResponse = tryServeBlogMedia(request);
       if (mediaResponse) return mediaResponse;

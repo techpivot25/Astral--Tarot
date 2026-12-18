@@ -14,30 +14,49 @@ import {
 } from "@/lib/sanitize-client";
 import { CallToAction } from "@/components/site-content";
 import tarotHands from "@/assets/tarot-hands.jpg";
+import {
+  buildPageHead,
+  resolveAbsoluteUrl,
+  resolveSiteOrigin,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
   staticData: { sitemap: true },
   head: ({ params }) => {
     const post = staticPosts.find((p) => p.slug === params.slug);
-    return {
-      meta: [
-        { title: `${post?.title ?? "Article"} | Astral Tarot 24` },
-        {
-          name: "description",
-          content:
-            post?.text ??
-            "An article from The Astral Journal by Astral Tarot 24.",
+    const origin = resolveSiteOrigin();
+    const title = post
+      ? `${post.title} | Astral Tarot 24`
+      : "The Astral Journal Article | Astral Tarot 24";
+    const description =
+      post?.text ??
+      "Explore tarot card meanings, Vedic numerology guides, and intuitive spiritual insights from The Astral Journal at Astral Tarot 24.";
+    const path = `/blog/${params.slug}`;
+
+    return buildPageHead({
+      title,
+      description,
+      path,
+      type: "article",
+      imageAlt: post?.alt ?? title,
+      publishedTime: "2026-09-15T10:00:00.000Z",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: post?.title ?? "The Astral Journal",
+        description,
+        url: resolveAbsoluteUrl(path),
+        image: resolveAbsoluteUrl("/og-cover.jpg"),
+        datePublished: "2026-09-15T10:00:00.000Z",
+        author: {
+          "@type": "Organization",
+          name: "Astral Tarot 24",
+          url: origin,
         },
-        { property: "og:title", content: post?.title ?? "The Astral Journal" },
-        {
-          property: "og:description",
-          content:
-            post?.text ?? "Tarot and numerology insights from Astral Tarot 24.",
-        },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+        publisher: { "@id": `${origin}/#organization` },
+        mainEntityOfPage: resolveAbsoluteUrl(path),
+      },
+    });
   },
   component: PostPage,
   notFoundComponent: () => (
@@ -133,7 +152,7 @@ function PostPage() {
       : null;
 
   return (
-    <main>
+    <main id="main-content">
       <article className="section-space mx-auto max-w-3xl px-5">
         <p className="eyebrow">{category}</p>
         <h1 className="hero-title mt-4 text-4xl md:text-5xl">{title}</h1>
@@ -144,6 +163,10 @@ function PostPage() {
           <img
             src={image}
             alt={staticPost?.alt ?? title}
+            width={1200}
+            height={800}
+            decoding="async"
+            fetchPriority="high"
             className="mt-8 w-full rounded-lg border border-border object-cover"
           />
         )}
